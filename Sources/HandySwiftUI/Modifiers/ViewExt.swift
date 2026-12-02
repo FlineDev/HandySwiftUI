@@ -6,7 +6,23 @@ extension View {
    ///
    /// This is useful when working with views of unknown types or when
    /// building dynamic UIs.
-   @available(*, deprecated, message: "Use @ViewBuilder to return different view types, or AnyView(_:) where type erasure is really needed.")
+   ///
+   /// ### Prefer `@ViewBuilder`
+   ///
+   /// `AnyView` hides the concrete view type, so SwiftUI can tell less well what changed between updates.
+   /// Use a `@ViewBuilder` function where possible, instead of calling `.eraseToAnyView()` on each branch.
+   /// Keep `AnyView` for truly dynamic cases.
+   ///
+   /// ```swift
+   /// @ViewBuilder
+   /// func statusView(isLoaded: Bool) -> some View {
+   ///     if isLoaded {
+   ///         Text("Loaded")
+   ///     } else {
+   ///         ProgressView()
+   ///     }
+   /// }
+   /// ```
    public func eraseToAnyView() -> AnyView {
       AnyView(self)
    }
