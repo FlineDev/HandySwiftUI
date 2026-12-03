@@ -128,7 +128,7 @@ struct SettingsView: View {
 }
 ```
 
-For searchable emoji and SF Symbol pickers, use [Symbolingo](https://github.com/FlineDev/Symbolingo). See <doc:SymbolingoMigration> for migration steps.
+For searchable emoji and SF Symbol pickers, use [VisualPicker](https://github.com/FlineDev/VisualPicker). See <doc:VisualPickerMigration> for migration steps.
 
 
 ### Async State Management
