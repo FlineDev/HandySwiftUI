@@ -105,7 +105,6 @@ Multiple sophisticated picker types for different use cases:
 struct SettingsView: View {
     @State private var selectedMood: Mood?
     @State private var selectedColors: Set<Color> = []
-    @State private var selectedEmoji: Emoji?
     
     var body: some View {
         Form {
@@ -124,20 +123,12 @@ struct SettingsView: View {
                 optionToString: \.description
             )
             
-            // Searchable grid picker for emoji or SF Symbol selection
-            SearchableGridPicker(
-                title: "Choose Emoji",
-                options: Emoji.allCases,
-                selection: $selectedEmoji
-            )
         }
     }
 }
 ```
 
-![](SettingsView)
-
-HandySwiftUI includes `Emoji` and `SFSymbol` enums that contain common emoji and symbols. You can also create custom enums by conforming to `SearchableOption` and providing `searchTerms` for each case to power the search functionality.
+For searchable emoji and SF Symbol pickers, use [Symbolingo](https://github.com/FlineDev/Symbolingo). See <doc:SymbolingoMigration> for migration steps.
 
 
 ### Async State Management
@@ -364,17 +355,14 @@ struct MainView: View {
 - ``LimitedTextField``
 - ``MultiSelector``
 - ``VPicker``
-- ``SearchableGridPicker``
 - ``SideTabView``
 
 ### Other
 
 - ``AsyncResult``
 - ``AsyncState``
-- ``Emoji``
 - ``OpenPanel``
 - ``Platform``
-- ``SFSymbol``
 - ``Xcode``
 
 ### Deprecated
