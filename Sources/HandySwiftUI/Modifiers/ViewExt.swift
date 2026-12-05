@@ -633,6 +633,4 @@ extension View {
          Text(message)
       }
    }
-
-   #warning("🧑‍💻 consider creating keypath variants, as well as one for platforms")
 }

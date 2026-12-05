@@ -74,7 +74,6 @@ public struct VPicker<T: Hashable & Identifiable & CustomLabelConvertible, L: Vi
                } label: {
                   option.label
                      .labelStyle(
-                        // TODO: add customizability of the label style for horizontal picker variation
                         .vertical(
                            iconColor: self.selection.wrappedValue == option ? .accentColor : .secondary,
                            iconFont: .system(size: 25, weight: .regular),
