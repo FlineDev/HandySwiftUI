@@ -1,10 +1,14 @@
 # Migrating to HandySwiftUI 3.0.0
 
-The searchable emoji and SF Symbol picker APIs move to [VisualPicker](https://github.com/FlineDev/VisualPicker) in HandySwiftUI 3.0.0.
+HandySwiftUI 3.0.0 requires Swift 6.4 and supports iOS 18, macOS 15, tvOS 18, visionOS 2, and watchOS 11 or later. Keep using HandySwiftUI 2.1.0 if your app supports older OS versions.
+
+## Searchable emoji and SF Symbol pickers
+
+The searchable emoji and SF Symbol picker APIs move to [VisualPicker](https://github.com/FlineDev/VisualPicker).
 
 ### Swift Package Manager
 
-Once VisualPicker 1.0.0 is public, add it to your package dependencies.
+Add [VisualPicker 1.0.0](https://github.com/FlineDev/VisualPicker/releases/tag/1.0.0) to your package dependencies.
 
 ```swift
 .package(url: "https://github.com/FlineDev/VisualPicker.git", from: "1.0.0")
@@ -67,4 +71,10 @@ struct Fruit: VisualPickerOption {
 
 Custom options still provide an `id`, a `view`, and `searchTerms` after switching to `VisualPickerOption`. Implement `searchTerms(for:)` to provide locale-specific terms. Its default implementation uses `searchTerms`.
 
-VisualPicker requires Swift 6.4 and supports iOS 18, macOS 15, tvOS 18, visionOS 2, and watchOS 11 or later.
+If your app stores a symbol name or emoji string, keep the stored string. Initialize `VisualSet.SFSymbol` or `VisualSet.Emoji` with `init(rawValue:)`, and handle `nil` for values outside the catalog.
+
+## Other source changes
+
+- Replace the removed `ProgressState` type alias with `AsyncState`.
+- Keep user-provided picker titles in a `String` value. `HPicker` and `VPicker` now localize string literals and still display `String` values verbatim.
+- Use SwiftUI colors in place of deprecated aliases. For example, replace `Color.label` with `Color.primary`, `Color.secondaryLabel` with `Color.secondary`, and `Color.systemBlue` with `Color.blue`.
