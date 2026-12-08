@@ -20,6 +20,8 @@ Learn how you can make the most of HandySwiftUI by reading the guides inside the
 </a>
 
 
+Upgrading from 2.x? See the [migration guide](Sources/HandySwiftUI/HandySwiftUI.docc/VisualPickerMigration.md).
+
 ## Showcase
 
 I created this library for my own Indie apps (download & rate them to show your appreciation):

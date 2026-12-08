@@ -35,7 +35,7 @@ struct LocalizationTests {
       #expect(Set(Self.catalogLanguages) == sourceLanguages)
    }
 
-   @Test(arguments: ["None", "Done"])
+   @Test(arguments: ["Done"])
    func keyIsTranslatedIntoEveryLanguage(key: String) {
       for language in Self.catalogLanguages {
          #expect(Self.translation(of: key, in: language) != nil, "\(key) has no \(language) translation")
@@ -59,12 +59,7 @@ struct LocalizationTests {
    }
 
    @Test(arguments: catalogLanguages)
-   func noSelectionTextIsLocalized(language: String) throws {
-      try self.expectLocalized(SearchableGridPicker<SFSymbol>.noSelectionText, key: "None", language: language)
-   }
-
-   @Test(arguments: catalogLanguages)
    func doneButtonTextIsLocalized(language: String) throws {
-      try self.expectLocalized(MultiSelectionView<SFSymbol>.doneButtonText, key: "Done", language: language)
+      try self.expectLocalized(MultiSelectionView<PickerTests.Fruit>.doneButtonText, key: "Done", language: language)
    }
 }
