@@ -43,64 +43,27 @@ import SwiftUI
 ///    static var cardPadding: CGFloat { Spacing.large }
 /// }
 /// ```
-///
-/// Use the `for:` variants like ``medium(for:)`` to read the value of another platform, for example in tests or previews.
 public enum Spacing {
    /// 4 on iOS, 4 on macOS, 8 on tvOS, 6 on visionOS, 2 on watchOS.
-   public static var xxSmall: CGFloat { self.xxSmall(for: .designTokenPlatform) }
+   public static var xxSmall: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 2) }
 
    /// 8 on iOS, 6 on macOS, 16 on tvOS, 10 on visionOS, 4 on watchOS.
-   public static var xSmall: CGFloat { self.xSmall(for: .designTokenPlatform) }
+   public static var xSmall: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 8, macOS: 6, tvOS: 16, visionOS: 10, watchOS: 4) }
 
    /// 12 on iOS, 10 on macOS, 24 on tvOS, 14 on visionOS, 6 on watchOS.
-   public static var small: CGFloat { self.small(for: .designTokenPlatform) }
+   public static var small: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 12, macOS: 10, tvOS: 24, visionOS: 14, watchOS: 6) }
 
    /// 16 on iOS, 14 on macOS, 32 on tvOS, 20 on visionOS, 8 on watchOS.
-   public static var medium: CGFloat { self.medium(for: .designTokenPlatform) }
+   public static var medium: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 16, macOS: 14, tvOS: 32, visionOS: 20, watchOS: 8) }
 
    /// 24 on iOS, 20 on macOS, 44 on tvOS, 28 on visionOS, 12 on watchOS.
-   public static var large: CGFloat { self.large(for: .designTokenPlatform) }
+   public static var large: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 24, macOS: 20, tvOS: 44, visionOS: 28, watchOS: 12) }
 
    /// 32 on iOS, 28 on macOS, 56 on tvOS, 36 on visionOS, 16 on watchOS.
-   public static var xLarge: CGFloat { self.xLarge(for: .designTokenPlatform) }
+   public static var xLarge: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 32, macOS: 28, tvOS: 56, visionOS: 36, watchOS: 16) }
 
    /// 48 on iOS, 40 on macOS, 72 on tvOS, 52 on visionOS, 20 on watchOS.
-   public static var xxLarge: CGFloat { self.xxLarge(for: .designTokenPlatform) }
-
-   /// The ``xxSmall`` spacing on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func xxSmall(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 2)
-   }
-
-   /// The ``xSmall`` spacing on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func xSmall(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 8, macOS: 6, tvOS: 16, visionOS: 10, watchOS: 4)
-   }
-
-   /// The ``small`` spacing on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func small(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 12, macOS: 10, tvOS: 24, visionOS: 14, watchOS: 6)
-   }
-
-   /// The ``medium`` spacing on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func medium(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 16, macOS: 14, tvOS: 32, visionOS: 20, watchOS: 8)
-   }
-
-   /// The ``large`` spacing on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func large(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 24, macOS: 20, tvOS: 44, visionOS: 28, watchOS: 12)
-   }
-
-   /// The ``xLarge`` spacing on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func xLarge(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 32, macOS: 28, tvOS: 56, visionOS: 36, watchOS: 16)
-   }
-
-   /// The ``xxLarge`` spacing on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func xxLarge(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 48, macOS: 40, tvOS: 72, visionOS: 52, watchOS: 20)
-   }
+   public static var xxLarge: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 48, macOS: 40, tvOS: 72, visionOS: 52, watchOS: 20) }
 
    /// Adapts a spacing to the user's text size setting.
    ///
@@ -117,6 +80,43 @@ public enum Spacing {
 }
 
 #if DEBUG
+   extension Spacing {
+      /// The ``Spacing/xxSmall`` value on the given platform, for previews and tests.
+      static func xxSmall(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 2)
+      }
+
+      /// The ``Spacing/xSmall`` value on the given platform, for previews and tests.
+      static func xSmall(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 8, macOS: 6, tvOS: 16, visionOS: 10, watchOS: 4)
+      }
+
+      /// The ``Spacing/small`` value on the given platform, for previews and tests.
+      static func small(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 12, macOS: 10, tvOS: 24, visionOS: 14, watchOS: 6)
+      }
+
+      /// The ``Spacing/medium`` value on the given platform, for previews and tests.
+      static func medium(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 16, macOS: 14, tvOS: 32, visionOS: 20, watchOS: 8)
+      }
+
+      /// The ``Spacing/large`` value on the given platform, for previews and tests.
+      static func large(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 24, macOS: 20, tvOS: 44, visionOS: 28, watchOS: 12)
+      }
+
+      /// The ``Spacing/xLarge`` value on the given platform, for previews and tests.
+      static func xLarge(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 32, macOS: 28, tvOS: 56, visionOS: 36, watchOS: 16)
+      }
+
+      /// The ``Spacing/xxLarge`` value on the given platform, for previews and tests.
+      static func xxLarge(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 48, macOS: 40, tvOS: 72, visionOS: 52, watchOS: 20)
+      }
+   }
+
    /// Shows all spacing steps as bars, one column per platform, adapted to the environment's text size.
    struct SpacingTokensPreview: View {
       @Environment(\.dynamicTypeSize) private var dynamicTypeSize

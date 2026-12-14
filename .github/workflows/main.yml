@@ -52,3 +52,27 @@ jobs:
           if [ -z "$DEVICE_ID" ]; then echo "No iPhone simulator available"; xcrun simctl list devices available; exit 1; fi
           echo "Testing on simulator $DEVICE_ID"
           xcodebuild test -scheme HandySwiftUI -destination "id=$DEVICE_ID" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
+
+  demo-screenshots:
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            destination: platform=iOS Simulator,name=iPhone 18 Pro
+          - platform: tvOS
+            destination: platform=tvOS Simulator,name=Apple TV 4K (4th generation)
+          - platform: visionOS
+            destination: platform=visionOS Simulator,name=Apple Vision Pro
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+
+      - name: Take and compare demo screenshots on ${{ matrix.platform }}
+        run: >
+          xcodebuild test -project Demo/Marquee.xcodeproj -scheme Marquee -destination '${{ matrix.destination }}'
+          -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO

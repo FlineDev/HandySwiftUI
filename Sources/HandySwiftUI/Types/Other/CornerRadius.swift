@@ -29,48 +29,21 @@ import SwiftUI
 ///    static var card: CGFloat { CornerRadius.large }
 /// }
 /// ```
-///
-/// Use the `for:` variants like ``medium(for:)`` to read the value of another platform, for example in tests or previews.
 public enum CornerRadius {
    /// 4 on iOS, 4 on macOS, 8 on tvOS, 6 on visionOS, 4 on watchOS.
-   public static var xSmall: CGFloat { self.xSmall(for: .designTokenPlatform) }
+   public static var xSmall: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 4) }
 
    /// 8 on iOS, 6 on macOS, 12 on tvOS, 10 on visionOS, 6 on watchOS.
-   public static var small: CGFloat { self.small(for: .designTokenPlatform) }
+   public static var small: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 8, macOS: 6, tvOS: 12, visionOS: 10, watchOS: 6) }
 
    /// 12 on iOS, 10 on macOS, 18 on tvOS, 14 on visionOS, 10 on watchOS.
-   public static var medium: CGFloat { self.medium(for: .designTokenPlatform) }
+   public static var medium: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 12, macOS: 10, tvOS: 18, visionOS: 14, watchOS: 10) }
 
    /// 16 on iOS, 14 on macOS, 24 on tvOS, 20 on visionOS, 14 on watchOS.
-   public static var large: CGFloat { self.large(for: .designTokenPlatform) }
+   public static var large: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 16, macOS: 14, tvOS: 24, visionOS: 20, watchOS: 14) }
 
    /// 24 on iOS, 20 on macOS, 32 on tvOS, 28 on visionOS, 18 on watchOS.
-   public static var xLarge: CGFloat { self.xLarge(for: .designTokenPlatform) }
-
-   /// The ``xSmall`` corner radius on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func xSmall(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 4)
-   }
-
-   /// The ``small`` corner radius on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func small(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 8, macOS: 6, tvOS: 12, visionOS: 10, watchOS: 6)
-   }
-
-   /// The ``medium`` corner radius on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func medium(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 12, macOS: 10, tvOS: 18, visionOS: 14, watchOS: 10)
-   }
-
-   /// The ``large`` corner radius on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func large(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 16, macOS: 14, tvOS: 24, visionOS: 20, watchOS: 14)
-   }
-
-   /// The ``xLarge`` corner radius on the given platform. iPhone and iPad share the iOS value, a PC uses the macOS value.
-   public static func xLarge(for platform: Platform) -> CGFloat {
-      platform.designTokenValue(iOS: 24, macOS: 20, tvOS: 32, visionOS: 28, watchOS: 18)
-   }
+   public static var xLarge: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 24, macOS: 20, tvOS: 32, visionOS: 28, watchOS: 18) }
 
    /// Adapts a corner radius to the user's text size setting.
    ///
@@ -87,6 +60,33 @@ public enum CornerRadius {
 }
 
 #if DEBUG
+   extension CornerRadius {
+      /// The ``CornerRadius/xSmall`` value on the given platform, for previews and tests.
+      static func xSmall(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 4)
+      }
+
+      /// The ``CornerRadius/small`` value on the given platform, for previews and tests.
+      static func small(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 8, macOS: 6, tvOS: 12, visionOS: 10, watchOS: 6)
+      }
+
+      /// The ``CornerRadius/medium`` value on the given platform, for previews and tests.
+      static func medium(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 12, macOS: 10, tvOS: 18, visionOS: 14, watchOS: 10)
+      }
+
+      /// The ``CornerRadius/large`` value on the given platform, for previews and tests.
+      static func large(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 16, macOS: 14, tvOS: 24, visionOS: 20, watchOS: 14)
+      }
+
+      /// The ``CornerRadius/xLarge`` value on the given platform, for previews and tests.
+      static func xLarge(for platform: Platform) -> CGFloat {
+         platform.designTokenValue(iOS: 24, macOS: 20, tvOS: 32, visionOS: 28, watchOS: 18)
+      }
+   }
+
    /// Shows all corner radius steps as rounded rectangles, one column per platform, adapted to the environment's text size.
    struct CornerRadiusTokensPreview: View {
       @Environment(\.dynamicTypeSize) private var dynamicTypeSize

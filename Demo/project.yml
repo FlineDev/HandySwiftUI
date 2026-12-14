@@ -1,0 +1,62 @@
+name: Marquee
+options:
+  bundleIdPrefix: dev.fline.handyswiftui
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "15.0"
+    tvOS: "18.0"
+    visionOS: "2.0"
+  createIntermediateGroups: true
+packages:
+  HandySwiftUI:
+    path: ..
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    EXCLUDED_ARCHS: x86_64
+targets:
+  Marquee:
+    type: application
+    supportedDestinations: [iOS, macOS, tvOS, visionOS]
+    sources:
+      - Marquee
+    dependencies:
+      - package: HandySwiftUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.fline.handyswiftui.Marquee
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Marquee
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ENABLE_APP_SANDBOX: YES
+  MarqueeUITests:
+    type: bundle.ui-testing
+    supportedDestinations: [iOS, macOS, tvOS, visionOS]
+    sources:
+      - MarqueeUITests
+    dependencies:
+      - target: Marquee
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.fline.handyswiftui.MarqueeUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Marquee
+schemes:
+  Marquee:
+    build:
+      targets:
+        Marquee: all
+        MarqueeUITests: [test]
+    test:
+      targets:
+        - MarqueeUITests
+      gatherCoverageData: false
