@@ -53,23 +53,21 @@ struct Gap: View {
    }
 
    var body: some View {
-      TokenReader { tokens in
-         let length = tokens.spacing(self.token)
-         // A horizontal gap has no height of its own, so it never stretches the row it sits in.
-         Color.clear
-            .frame(width: self.axis == .horizontal ? length : nil, height: self.axis == .vertical ? length : 0)
-            .overlay {
-               if self.showsTokenOverlay {
-                  TokenOverlayStyle.spacing.opacity(0.45)
-                     .frame(width: self.axis == .horizontal ? length : nil, height: self.axis == .vertical ? length : 28)
-                     .overlay {
-                        TokenTag(text: "\(self.token.rawValue) \(formatted(length))", color: TokenOverlayStyle.spacing)
-                           .rotationEffect(self.axis == .horizontal && length < 30 ? .degrees(-90) : .zero)
-                     }
-                     .allowsHitTesting(false)
-               }
+      let length = self.token.value
+      // A horizontal gap has no height of its own, so it never stretches the row it sits in.
+      Color.clear
+         .frame(width: self.axis == .horizontal ? length : nil, height: self.axis == .vertical ? length : 0)
+         .overlay {
+            if self.showsTokenOverlay {
+               TokenOverlayStyle.spacing.opacity(0.45)
+                  .frame(width: self.axis == .horizontal ? length : nil, height: self.axis == .vertical ? length : 28)
+                  .overlay {
+                     TokenTag(text: "\(self.token.rawValue) \(formatted(length))", color: TokenOverlayStyle.spacing)
+                        .rotationEffect(self.axis == .horizontal && length < 30 ? .degrees(-90) : .zero)
+                  }
+                  .allowsHitTesting(false)
             }
-      }
+         }
    }
 }
 
@@ -106,20 +104,18 @@ private struct CornerRadiusModifier: ViewModifier {
    let token: RadiusToken
 
    func body(content: Content) -> some View {
-      TokenReader { tokens in
-         let radius = tokens.radius(self.token)
-         content
-            .clipShape(.rect(cornerRadius: radius))
-            .overlay(alignment: .topTrailing) {
-               if self.showsTokenOverlay {
-                  ZStack(alignment: .topTrailing) {
-                     RoundedRectangle(cornerRadius: radius).strokeBorder(TokenOverlayStyle.radius, lineWidth: 2)
-                     TokenTag(text: "r \(self.token.rawValue) \(formatted(radius))", color: TokenOverlayStyle.radius)
-                        .padding(4)
-                  }
+      let radius = self.token.value
+      content
+         .clipShape(.rect(cornerRadius: radius))
+         .overlay(alignment: .topTrailing) {
+            if self.showsTokenOverlay {
+               ZStack(alignment: .topTrailing) {
+                  RoundedRectangle(cornerRadius: radius).strokeBorder(TokenOverlayStyle.radius, lineWidth: 2)
+                  TokenTag(text: "r \(self.token.rawValue) \(formatted(radius))", color: TokenOverlayStyle.radius)
+                     .padding(4)
                }
             }
-      }
+         }
    }
 }
 
@@ -222,16 +218,14 @@ private struct TokenPaddingView<Content: View>: View {
    let edges: Edge.Set
 
    var body: some View {
-      TokenReader { tokens in
-         let length = tokens.spacing(self.token)
-         self.content
-            .padding(self.edges, length)
-            .overlay {
-               if self.showsTokenOverlay {
-                  PaddingOverlay(token: self.token, length: length, edges: self.edges)
-                     .allowsHitTesting(false)
-               }
+      let length = self.token.value
+      self.content
+         .padding(self.edges, length)
+         .overlay {
+            if self.showsTokenOverlay {
+               PaddingOverlay(token: self.token, length: length, edges: self.edges)
+                  .allowsHitTesting(false)
             }
-      }
+         }
    }
 }

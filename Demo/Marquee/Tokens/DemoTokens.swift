@@ -55,12 +55,10 @@ extension EnvironmentValues {
    @Entry var showsTokenOverlay = false
 }
 
-/// Reads the environment once and resolves token values for a view.
+/// Reads the environment once and resolves the opacity tokens for a view, raised when Increase Contrast is on.
 struct ResolvedTokens {
    let contrast: ColorSchemeContrast
 
-   func spacing(_ token: SpacingToken) -> CGFloat { token.value }
-   func radius(_ token: RadiusToken) -> CGFloat { token.value }
    func opacity(_ token: OpacityToken) -> Double { Opacity.adjusted(token.value, for: self.contrast) }
 }
 

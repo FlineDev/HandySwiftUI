@@ -35,63 +35,66 @@ import SwiftUI
 /// ```
 public enum Spacing {
    /// 4 on iOS, 4 on macOS, 8 on tvOS, 6 on visionOS, 2 on watchOS.
-   public static var xxSmall: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 2) }
+   public static var xxSmall: CGFloat { Step.xxSmall.value(for: .designTokenPlatform) }
 
    /// 8 on iOS, 6 on macOS, 16 on tvOS, 10 on visionOS, 4 on watchOS.
-   public static var xSmall: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 8, macOS: 6, tvOS: 16, visionOS: 10, watchOS: 4) }
+   public static var xSmall: CGFloat { Step.xSmall.value(for: .designTokenPlatform) }
 
    /// 12 on iOS, 10 on macOS, 24 on tvOS, 14 on visionOS, 6 on watchOS.
-   public static var small: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 12, macOS: 10, tvOS: 24, visionOS: 14, watchOS: 6) }
+   public static var small: CGFloat { Step.small.value(for: .designTokenPlatform) }
 
    /// 16 on iOS, 14 on macOS, 32 on tvOS, 20 on visionOS, 8 on watchOS.
-   public static var medium: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 16, macOS: 14, tvOS: 32, visionOS: 20, watchOS: 8) }
+   public static var medium: CGFloat { Step.medium.value(for: .designTokenPlatform) }
 
    /// 24 on iOS, 20 on macOS, 44 on tvOS, 28 on visionOS, 12 on watchOS.
-   public static var large: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 24, macOS: 20, tvOS: 44, visionOS: 28, watchOS: 12) }
+   public static var large: CGFloat { Step.large.value(for: .designTokenPlatform) }
 
    /// 32 on iOS, 28 on macOS, 56 on tvOS, 36 on visionOS, 16 on watchOS.
-   public static var xLarge: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 32, macOS: 28, tvOS: 56, visionOS: 36, watchOS: 16) }
+   public static var xLarge: CGFloat { Step.xLarge.value(for: .designTokenPlatform) }
 
    /// 48 on iOS, 40 on macOS, 72 on tvOS, 52 on visionOS, 20 on watchOS.
-   public static var xxLarge: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 48, macOS: 40, tvOS: 72, visionOS: 52, watchOS: 20) }
+   public static var xxLarge: CGFloat { Step.xxLarge.value(for: .designTokenPlatform) }
+
+   /// The single table of values per platform that the public steps and the debug helpers read.
+   enum Step {
+      case xxSmall, xSmall, small, medium, large, xLarge, xxLarge
+
+      func value(for platform: Platform) -> CGFloat {
+         switch self {
+         case .xxSmall: platform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 2)
+         case .xSmall: platform.designTokenValue(iOS: 8, macOS: 6, tvOS: 16, visionOS: 10, watchOS: 4)
+         case .small: platform.designTokenValue(iOS: 12, macOS: 10, tvOS: 24, visionOS: 14, watchOS: 6)
+         case .medium: platform.designTokenValue(iOS: 16, macOS: 14, tvOS: 32, visionOS: 20, watchOS: 8)
+         case .large: platform.designTokenValue(iOS: 24, macOS: 20, tvOS: 44, visionOS: 28, watchOS: 12)
+         case .xLarge: platform.designTokenValue(iOS: 32, macOS: 28, tvOS: 56, visionOS: 36, watchOS: 16)
+         case .xxLarge: platform.designTokenValue(iOS: 48, macOS: 40, tvOS: 72, visionOS: 52, watchOS: 20)
+         }
+      }
+   }
 }
 
 #if DEBUG
    extension Spacing {
       /// The ``Spacing/xxSmall`` value on the given platform, for previews and tests.
-      static func xxSmall(for platform: Platform) -> CGFloat {
-         platform.designTokenValue(iOS: 4, macOS: 4, tvOS: 8, visionOS: 6, watchOS: 2)
-      }
+      static func xxSmall(for platform: Platform) -> CGFloat { Step.xxSmall.value(for: platform) }
 
       /// The ``Spacing/xSmall`` value on the given platform, for previews and tests.
-      static func xSmall(for platform: Platform) -> CGFloat {
-         platform.designTokenValue(iOS: 8, macOS: 6, tvOS: 16, visionOS: 10, watchOS: 4)
-      }
+      static func xSmall(for platform: Platform) -> CGFloat { Step.xSmall.value(for: platform) }
 
       /// The ``Spacing/small`` value on the given platform, for previews and tests.
-      static func small(for platform: Platform) -> CGFloat {
-         platform.designTokenValue(iOS: 12, macOS: 10, tvOS: 24, visionOS: 14, watchOS: 6)
-      }
+      static func small(for platform: Platform) -> CGFloat { Step.small.value(for: platform) }
 
       /// The ``Spacing/medium`` value on the given platform, for previews and tests.
-      static func medium(for platform: Platform) -> CGFloat {
-         platform.designTokenValue(iOS: 16, macOS: 14, tvOS: 32, visionOS: 20, watchOS: 8)
-      }
+      static func medium(for platform: Platform) -> CGFloat { Step.medium.value(for: platform) }
 
       /// The ``Spacing/large`` value on the given platform, for previews and tests.
-      static func large(for platform: Platform) -> CGFloat {
-         platform.designTokenValue(iOS: 24, macOS: 20, tvOS: 44, visionOS: 28, watchOS: 12)
-      }
+      static func large(for platform: Platform) -> CGFloat { Step.large.value(for: platform) }
 
       /// The ``Spacing/xLarge`` value on the given platform, for previews and tests.
-      static func xLarge(for platform: Platform) -> CGFloat {
-         platform.designTokenValue(iOS: 32, macOS: 28, tvOS: 56, visionOS: 36, watchOS: 16)
-      }
+      static func xLarge(for platform: Platform) -> CGFloat { Step.xLarge.value(for: platform) }
 
       /// The ``Spacing/xxLarge`` value on the given platform, for previews and tests.
-      static func xxLarge(for platform: Platform) -> CGFloat {
-         platform.designTokenValue(iOS: 48, macOS: 40, tvOS: 72, visionOS: 52, watchOS: 20)
-      }
+      static func xxLarge(for platform: Platform) -> CGFloat { Step.xxLarge.value(for: platform) }
    }
 
    /// Shows all spacing steps as bars, one column per platform.

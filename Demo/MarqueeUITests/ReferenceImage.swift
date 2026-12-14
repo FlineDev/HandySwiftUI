@@ -46,6 +46,14 @@ enum ReferenceImage {
       }
    }
 
+   /// Whether two images have the same size and differ by no more than a reference comparison allows.
+   static func matches(_ lhs: PlatformImage, _ rhs: PlatformImage) -> Bool {
+      guard let left = self.cgImage(of: lhs), let right = self.cgImage(of: rhs), left.width == right.width, left.height == right.height else {
+         return false
+      }
+      return self.differentShare(left, right) <= self.allowedDifferentShare
+   }
+
    private static func cgImage(of image: PlatformImage) -> CGImage? {
       #if os(macOS)
          image.cgImage(forProposedRect: nil, context: nil, hints: nil)

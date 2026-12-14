@@ -62,10 +62,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The references were recorded on these devices and runtimes; other ones render slightly differently.
           - platform: iOS
-            destination: platform=iOS Simulator,name=iPhone 18 Pro
+            device: iPhone 18 Pro
+            os: "27.2"
           - platform: tvOS
-            destination: platform=tvOS Simulator,name=Apple TV 4K (4th generation)
+            device: Apple TV 4K (4th generation)
+            os: "27.2"
 
     steps:
       - uses: actions/checkout@v4
@@ -73,7 +76,14 @@ jobs:
       - name: Select Xcode 27.2
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
 
+      - name: Check that the ${{ matrix.platform }} ${{ matrix.os }} simulator exists
+        run: |
+          if ! xcrun simctl list devices available "${{ matrix.platform }} ${{ matrix.os }}" | grep -qF "    ${{ matrix.device }} ("; then
+            echo "No ${{ matrix.device }} simulator with ${{ matrix.platform }} ${{ matrix.os }}"; xcrun simctl list devices available; exit 1
+          fi
+
       - name: Take and compare demo screenshots on ${{ matrix.platform }}
         run: >
-          xcodebuild test -project Demo/Marquee.xcodeproj -scheme Marquee -destination '${{ matrix.destination }}'
+          xcodebuild test -project Demo/Marquee.xcodeproj -scheme Marquee
+          -destination 'platform=${{ matrix.platform }} Simulator,name=${{ matrix.device }},OS=${{ matrix.os }}'
           -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO

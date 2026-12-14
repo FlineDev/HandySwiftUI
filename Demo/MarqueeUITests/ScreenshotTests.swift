@@ -6,6 +6,7 @@ import XCTest
 ///
 /// Each composite shows a screen in normal mode next to (portrait) or above (landscape) the same screen with the token overlay.
 /// Set `TEST_RUNNER_MARQUEE_EXPORT_DIR` to also write large composites to that folder.
+/// xcodebuild passes it to the test runner without the `TEST_RUNNER_` prefix, as `MARQUEE_EXPORT_DIR`.
 @MainActor
 final class ScreenshotTests: XCTestCase {
    override func setUp() {
@@ -69,24 +70,30 @@ enum Screenshotter {
    }
 
    /// Launches the app with the given settings and returns a screenshot once two consecutive captures match.
+   ///
+   /// Two captures match with the same tolerance as the reference comparison, so a blinking caret or antialiasing noise does not keep it waiting.
    @MainActor
-   static func capture(screen: String, appearance: String, overlay: Bool, extra: [String] = []) throws -> PlatformImage {
+   static func capture(screen: String, appearance: String, overlay: Bool) throws -> PlatformImage {
       let app = XCUIApplication()
-      app.launchArguments = ["-screen", screen, "-appearance", appearance, "-showsTokenOverlay", overlay ? "YES" : "NO"] + extra
+      app.launchArguments = ["-screen", screen, "-appearance", appearance, "-showsTokenOverlay", overlay ? "YES" : "NO"]
       app.launch()
       defer { app.terminate() }
 
       guard app.wait(for: .runningForeground, timeout: 30) else { throw CaptureError.notRunning }
       let marker = app.staticTexts[["home": "Trending Now", "detail": "Cast", "series": "Episodes"][screen] ?? "Cast"]
       guard marker.waitForExistence(timeout: 30) else { throw CaptureError.notRunning }
-      var previous: Data?
+      #if os(tvOS)
+         // The focus engine places focus a moment after launch, and the focused button grows and lifts.
+         let focused = app.descendants(matching: .any).element(matching: NSPredicate(format: "hasFocus == true"))
+         guard focused.waitForExistence(timeout: 30) else { throw CaptureError.notRunning }
+      #endif
+      var previous: PlatformImage?
       let deadline = Date.now.addingTimeInterval(20)
       while Date.now < deadline {
          RunLoop.current.run(until: Date.now.addingTimeInterval(0.75))
-         let shot = self.screenshot(of: app)
-         let data = shot.pngRepresentation
-         if data == previous { return shot.image }
-         previous = data
+         let image = self.screenshot(of: app).image
+         if let previous, ReferenceImage.matches(image, previous) { return image }
+         previous = image
       }
       throw CaptureError.neverSettled
    }
@@ -105,8 +112,8 @@ enum Screenshotter {
 
    /// Writes a large rendering of the view to `MARQUEE_EXPORT_DIR` and attaches it to the test result.
    @MainActor
-   static func export(_ view: some ExportableComposite, name: String) throws {
-      guard let image = view.render(width: view.exportWidth) else { throw CaptureError.renderFailed }
+   static func export(_ composite: PairComposite, name: String) throws {
+      guard let image = composite.render(width: PairComposite.exportWidth) else { throw CaptureError.renderFailed }
       let png = try XCTUnwrap(image.pngData())
       let attachment = XCTAttachment(data: png, uniformTypeIdentifier: UTType.png.identifier)
       attachment.name = name
@@ -135,14 +142,19 @@ enum Screenshotter {
    }
 #endif
 
-/// A view that renders into an image for the test result and the export folder.
-@MainActor
-protocol ExportableComposite: View {
-   var exportWidth: CGFloat { get }
-}
+/// One screen in normal mode and with the token overlay: side by side for portrait screens, stacked for landscape screens.
+struct PairComposite: View {
+   /// The width of the stored reference images. Small on purpose: the repository holds them, the export folder holds the large ones.
+   static var referenceWidth: CGFloat { Screenshotter.isLandscape ? 450 : 350 }
 
-extension ExportableComposite {
-   /// Renders the view at the given width in pixels.
+   /// The width of the large composites in the export folder and the test result.
+   static var exportWidth: CGFloat { Screenshotter.isLandscape ? 2400 : 2000 }
+
+   let title: String
+   let normal: PlatformImage
+   let overlay: PlatformImage
+
+   /// Renders the composite at the given width in pixels.
    @MainActor
    func render(width: CGFloat) -> PlatformImage? {
       let renderer = ImageRenderer(content: self.frame(width: width).fixedSize(horizontal: false, vertical: true))
@@ -153,18 +165,6 @@ extension ExportableComposite {
          return renderer.uiImage
       #endif
    }
-}
-
-/// One screen in normal mode and with the token overlay: side by side for portrait screens, stacked for landscape screens.
-struct PairComposite: ExportableComposite {
-   /// The width of the stored reference images. Small on purpose: the repository holds them, the export folder holds the large ones.
-   static var referenceWidth: CGFloat { Screenshotter.isLandscape ? 450 : 350 }
-
-   let title: String
-   let normal: PlatformImage
-   let overlay: PlatformImage
-
-   var exportWidth: CGFloat { Screenshotter.isLandscape ? 2400 : 2000 }
 
    var body: some View {
       VStack(spacing: 12) {

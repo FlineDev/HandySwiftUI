@@ -254,6 +254,7 @@ The example shows how `.confirmDeleteDialog` handles the entire deletion flow â€
 - ``SwiftUICore/View/confirmDeleteDialog(message:item:performDelete:)``
 - ``SwiftUICore/View/eraseToAnyView()``
 - ``SwiftUICore/View/font(_:weight:design:)``
+- ``SwiftUICore/Text/font(_:weight:design:)``
 - ``SwiftUICore/View/foregroundStyle(_:minContrast:)``
 - ``SwiftUICore/View/iOSExcluded(modifier:)``
 - ``SwiftUICore/View/iOSOnly(modifier:)``
