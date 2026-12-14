@@ -52,7 +52,7 @@ struct SeasonChip: View {
                }
             }
       }
-      .buttonStyle(ActionButtonStyle())
+      .buttonStyle(.plain)
    }
 }
 
