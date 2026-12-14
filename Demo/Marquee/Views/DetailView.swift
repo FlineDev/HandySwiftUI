@@ -75,32 +75,48 @@ struct DetailView: View {
          .environment(\.colorScheme, .dark)
    }
 
+   /// Play and Trailer side by side, or stacked when large text does not fit next to each other.
    private var actions: some View {
-      HStack(spacing: 0) {
-         Button {} label: {
-            Label("Play", systemImage: "play.fill")
-               .tokenFont(.medium, weight: .semibold)
-               .frame(maxWidth: Self.buttonMaxWidth)
-               .tokenPadding(.small, [.top, .bottom])
-               .tokenPadding(.large, [.leading, .trailing])
-               .foregroundStyle(.white)
-               .background(Color.accentColor)
-               .tokenCorners(.medium)
+      ViewThatFits(in: .horizontal) {
+         HStack(spacing: 0) {
+            self.playButton
+            Gap(.small, .horizontal)
+            self.trailerButton
          }
-         .buttonStyle(.plain)
-         Gap(.small, .horizontal)
-         Button {} label: {
-            Label("Trailer", systemImage: "film")
-               .tokenFont(.medium, weight: .semibold)
-               .frame(maxWidth: Self.buttonMaxWidth)
-               .tokenPadding(.small, [.top, .bottom])
-               .tokenPadding(.large, [.leading, .trailing])
-               .foregroundStyle(Color.accentColor)
-               .background { TokenFill(.accentColor, .light) }
-               .tokenCorners(.medium)
+         VStack(alignment: .leading, spacing: 0) {
+            self.playButton
+            Gap(.small)
+            self.trailerButton
          }
-         .buttonStyle(.plain)
       }
+   }
+
+   private var playButton: some View {
+      Button {} label: {
+         Label("Play", systemImage: "play.fill")
+            .tokenFont(.medium, weight: .semibold)
+            .frame(maxWidth: Self.buttonMaxWidth)
+            .tokenPadding(.small, [.top, .bottom])
+            .tokenPadding(.large, [.leading, .trailing])
+            .foregroundStyle(.white)
+            .background(Color.accentColor)
+            .tokenCorners(.medium)
+      }
+      .buttonStyle(.plain)
+   }
+
+   private var trailerButton: some View {
+      Button {} label: {
+         Label("Trailer", systemImage: "film")
+            .tokenFont(.medium, weight: .semibold)
+            .frame(maxWidth: Self.buttonMaxWidth)
+            .tokenPadding(.small, [.top, .bottom])
+            .tokenPadding(.large, [.leading, .trailing])
+            .foregroundStyle(Color.accentColor)
+            .background { TokenFill(.accentColor, .light) }
+            .tokenCorners(.medium)
+      }
+      .buttonStyle(.plain)
    }
 
    private var cast: some View {

@@ -93,10 +93,17 @@ struct HeroBanner: View {
             .lineLimit(2)
             .tokenOpacity(.xxStrong)
          Gap(.medium)
-         HStack(spacing: 0) {
-            PlayButton()
-            Gap(.small, .horizontal)
-            SecondaryButton(title: "My List", systemImage: "plus")
+         ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+               PlayButton()
+               Gap(.small, .horizontal)
+               SecondaryButton(title: "My List", systemImage: "plus")
+            }
+            VStack(alignment: .leading, spacing: 0) {
+               PlayButton()
+               Gap(.small)
+               SecondaryButton(title: "My List", systemImage: "plus")
+            }
          }
       }
       .foregroundStyle(.white)
