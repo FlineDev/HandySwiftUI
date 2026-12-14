@@ -76,11 +76,16 @@ jobs:
       - name: Select Xcode 27.2
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
 
-      - name: Check that the ${{ matrix.platform }} ${{ matrix.os }} simulator exists
+      # A cold simulator can take longer to boot than the UI test waits for the first app launch.
+      - name: Boot the ${{ matrix.device }} simulator with ${{ matrix.platform }} ${{ matrix.os }}
         run: |
-          if ! xcrun simctl list devices available "${{ matrix.platform }} ${{ matrix.os }}" | grep -qF "    ${{ matrix.device }} ("; then
+          OS="${{ matrix.os }}"
+          RUNTIME="com.apple.CoreSimulator.SimRuntime.${{ matrix.platform }}-${OS//./-}"
+          DEVICE_ID=$(xcrun simctl list devices available -j | jq -r --arg runtime "$RUNTIME" --arg name "${{ matrix.device }}" '.devices[$runtime] // [] | map(select(.name == $name)) | first | .udid // empty')
+          if [ -z "$DEVICE_ID" ]; then
             echo "No ${{ matrix.device }} simulator with ${{ matrix.platform }} ${{ matrix.os }}"; xcrun simctl list devices available; exit 1
           fi
+          xcrun simctl bootstatus "$DEVICE_ID" -b
 
       - name: Take and compare demo screenshots on ${{ matrix.platform }}
         run: >
