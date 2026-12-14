@@ -42,7 +42,9 @@ targets:
     type: bundle.ui-testing
     supportedDestinations: [iOS, macOS, tvOS, visionOS]
     sources:
-      - MarqueeUITests
+      - path: MarqueeUITests
+        excludes:
+          - References
     dependencies:
       - target: Marquee
     settings:
@@ -50,6 +52,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.fline.handyswiftui.MarqueeUITests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Marquee
+        ENABLE_APP_SANDBOX: NO
 schemes:
   Marquee:
     build:
