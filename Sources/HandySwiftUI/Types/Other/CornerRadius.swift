@@ -19,8 +19,7 @@ import SwiftUI
 ///
 /// There is no step for fully rounded ends: use `Capsule()` or `.clipShape(.capsule)`, which stay round at any size.
 ///
-/// To follow the user's text size setting, pass a value through ``adjusted(_:for:)``. It keeps the value up to `.xxxLarge`
-/// and grows it by at most 15 % for the accessibility sizes, so corners match larger content without turning into circles.
+/// Like ``Spacing``, the steps stay the same at every text size.
 ///
 /// Add your own app-specific radii in an extension, built on the steps:
 ///
@@ -44,19 +43,6 @@ public enum CornerRadius {
 
    /// 24 on iOS, 20 on macOS, 32 on tvOS, 28 on visionOS, 18 on watchOS.
    public static var xLarge: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 24, macOS: 20, tvOS: 32, visionOS: 28, watchOS: 18) }
-
-   /// Adapts a corner radius to the user's text size setting.
-   ///
-   /// The value stays unchanged up to `.xxxLarge`. For the five accessibility sizes it grows in even steps
-   /// up to 1.15 times at `.accessibility5`, rounded to 0.5 points without passing that cap. For example, 12 becomes 13.5 at `.accessibility5`.
-   ///
-   /// - Parameters:
-   ///   - value: The corner radius to adapt, usually one of the steps such as ``medium``.
-   ///   - dynamicTypeSize: The current text size, read via `@Environment(\.dynamicTypeSize)`.
-   /// - Returns: The corner radius to use for this text size.
-   public static func adjusted(_ value: CGFloat, for dynamicTypeSize: DynamicTypeSize) -> CGFloat {
-      dynamicTypeSize.scaledLength(value, maxFactor: 1.15)
-   }
 }
 
 #if DEBUG
@@ -87,10 +73,8 @@ public enum CornerRadius {
       }
    }
 
-   /// Shows all corner radius steps as rounded rectangles, one column per platform, adapted to the environment's text size.
+   /// Shows all corner radius steps as rounded rectangles, one column per platform.
    struct CornerRadiusTokensPreview: View {
-      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
       var platforms: [Platform] = [.designTokenPlatform]
 
       private static let steps: [(name: String, value: (Platform) -> CGFloat)] = [
@@ -104,7 +88,7 @@ public enum CornerRadius {
                VStack(alignment: .leading, spacing: 8) {
                   DesignTokenCaption(text: platform.designTokenName)
                   ForEach(Self.steps, id: \.name) { step in
-                     let value = CornerRadius.adjusted(step.value(platform), for: self.dynamicTypeSize)
+                     let value = step.value(platform)
                      HStack(spacing: 8) {
                         RoundedRectangle(cornerRadius: value)
                            .fill(.tint.opacity(Opacity.light))
@@ -128,13 +112,5 @@ public enum CornerRadius {
 
    #Preview("All Platforms") {
       DesignTokenLightAndDark { CornerRadiusTokensPreview(platforms: Platform.designTokenPlatforms) }
-   }
-
-   #Preview("Dynamic Type") {
-      VStack(alignment: .leading, spacing: 24) {
-         CornerRadiusTokensPreview(platforms: Platform.designTokenPlatforms)
-         CornerRadiusTokensPreview(platforms: Platform.designTokenPlatforms).environment(\.dynamicTypeSize, .accessibility5)
-      }
-      .padding()
    }
 #endif

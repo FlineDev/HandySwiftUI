@@ -39,29 +39,6 @@ extension Platform {
    }
 }
 
-extension DynamicTypeSize {
-   /// Scales a length gently for the accessibility text sizes: unchanged up to `.xxxLarge`,
-   /// then growing in five even steps up to `maxFactor` at `.accessibility5`, rounded to 0.5 points. When rounding up would pass `value * maxFactor`, it rounds down instead.
-   func scaledLength(_ value: CGFloat, maxFactor: CGFloat) -> CGFloat {
-      let accessibilityLevel: CGFloat =
-         switch self {
-         case .accessibility1: 1
-         case .accessibility2: 2
-         case .accessibility3: 3
-         case .accessibility4: 4
-         case .accessibility5: 5
-         default: 0
-         }
-      guard accessibilityLevel > 0 else { return value }
-
-      let factor = 1 + (maxFactor - 1) * accessibilityLevel / 5
-      let rounded = (value * factor * 2).rounded() / 2
-      // The tolerance keeps float noise such as 20 * 1.15 = 22.999… from pushing an exact cap of 23 down to 22.5
-      let cap = value * maxFactor + 0.000_001
-      return rounded <= cap ? rounded : (cap * 2).rounded(.down) / 2
-   }
-}
-
 #if DEBUG
    /// Shows the same content in light and dark mode side by side, on a white and a black background.
    struct DesignTokenLightAndDark<Content: View>: View {

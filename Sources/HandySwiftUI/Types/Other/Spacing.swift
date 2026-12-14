@@ -22,19 +22,9 @@ import SwiftUI
 /// .padding(Spacing.medium)
 /// ```
 ///
-/// To follow the user's text size setting, pass a value through ``adjusted(_:for:)``. It keeps the value up to `.xxxLarge`
-/// and grows it by at most 25 % for the accessibility sizes, so layouts breathe with larger text without wasting space:
-///
-/// ```swift
-/// struct Card: View {
-///    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-///
-///    var body: some View {
-///       Text("Hello")
-///          .padding(Spacing.adjusted(Spacing.medium, for: self.dynamicTypeSize))
-///    }
-/// }
-/// ```
+/// The steps stay the same at every text size. Text grows with Dynamic Type, the space around it does not.
+/// Support the regular text sizes up to `.xxxLarge`, for example with `.dynamicTypeSize(...DynamicTypeSize.xxxLarge)` at the root.
+/// If you support the accessibility sizes, change the layout for them, such as stacking side-by-side content, instead of growing the spacing.
 ///
 /// Add your own app-specific spacings in an extension, built on the steps:
 ///
@@ -64,19 +54,6 @@ public enum Spacing {
 
    /// 48 on iOS, 40 on macOS, 72 on tvOS, 52 on visionOS, 20 on watchOS.
    public static var xxLarge: CGFloat { Platform.designTokenPlatform.designTokenValue(iOS: 48, macOS: 40, tvOS: 72, visionOS: 52, watchOS: 20) }
-
-   /// Adapts a spacing to the user's text size setting.
-   ///
-   /// The value stays unchanged up to `.xxxLarge`. For the five accessibility sizes it grows in even steps
-   /// up to 1.25 times at `.accessibility5`, rounded to 0.5 points without passing that cap. For example, 16 becomes 17 at `.accessibility1` and 20 at `.accessibility5`.
-   ///
-   /// - Parameters:
-   ///   - value: The spacing to adapt, usually one of the steps such as ``medium``.
-   ///   - dynamicTypeSize: The current text size, read via `@Environment(\.dynamicTypeSize)`.
-   /// - Returns: The spacing to use for this text size.
-   public static func adjusted(_ value: CGFloat, for dynamicTypeSize: DynamicTypeSize) -> CGFloat {
-      dynamicTypeSize.scaledLength(value, maxFactor: 1.25)
-   }
 }
 
 #if DEBUG
@@ -117,10 +94,8 @@ public enum Spacing {
       }
    }
 
-   /// Shows all spacing steps as bars, one column per platform, adapted to the environment's text size.
+   /// Shows all spacing steps as bars, one column per platform.
    struct SpacingTokensPreview: View {
-      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
       var platforms: [Platform] = [.designTokenPlatform]
 
       private static let steps: [(name: String, value: (Platform) -> CGFloat)] = [
@@ -134,7 +109,7 @@ public enum Spacing {
                VStack(alignment: .leading, spacing: 6) {
                   DesignTokenCaption(text: platform.designTokenName)
                   ForEach(Self.steps, id: \.name) { step in
-                     let value = Spacing.adjusted(step.value(platform), for: self.dynamicTypeSize)
+                     let value = step.value(platform)
                      HStack(spacing: 6) {
                         Text(verbatim: "\(step.name) \(String(format: "%g", value))")
                            .font(.system(size: 11).monospacedDigit())
@@ -158,13 +133,5 @@ public enum Spacing {
 
    #Preview("All Platforms") {
       DesignTokenLightAndDark { SpacingTokensPreview(platforms: Platform.designTokenPlatforms) }
-   }
-
-   #Preview("Dynamic Type") {
-      VStack(alignment: .leading, spacing: 24) {
-         SpacingTokensPreview(platforms: Platform.designTokenPlatforms)
-         SpacingTokensPreview(platforms: Platform.designTokenPlatforms).environment(\.dynamicTypeSize, .accessibility5)
-      }
-      .padding()
    }
 #endif

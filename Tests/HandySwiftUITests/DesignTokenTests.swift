@@ -58,41 +58,6 @@ struct DesignTokenTests {
    }
 
    @Test
-   func spacingKeepsValueUpToXXXLargeAndScalesAtMost25Percent() {
-      for size in DynamicTypeSize.allCases where !size.isAccessibilitySize {
-         #expect(Spacing.adjusted(16, for: size) == 16, "\(size)")
-      }
-      #expect(Spacing.adjusted(16, for: .accessibility1) == 17)  // 16.8 rounded to 0.5
-      #expect(Spacing.adjusted(16, for: .accessibility3) == 18.5)  // 18.4 rounded to 0.5
-      #expect(Spacing.adjusted(16, for: .accessibility5) == 20)
-      #expect(Spacing.adjusted(72, for: .accessibility5) == 90)
-      #expect(Spacing.adjusted(1.3, for: .large) == 1.3)  // values off the 0.5 grid stay unchanged below the accessibility sizes
-      #expect(Spacing.adjusted(1.1, for: .accessibility5) == 1)  // 1.375 would round up to 1.5, past the cap
-
-      let accessibilityValues = DynamicTypeSize.allCases.filter(\.isAccessibilitySize).map { Spacing.adjusted(48, for: $0) }
-      #expect(accessibilityValues == accessibilityValues.sorted())
-      #expect(accessibilityValues.allSatisfy { $0 <= 48 * 1.25 })
-   }
-
-   @Test
-   func cornerRadiusKeepsValueUpToXXXLargeAndScalesAtMost15Percent() {
-      for size in DynamicTypeSize.allCases where !size.isAccessibilitySize {
-         #expect(CornerRadius.adjusted(12, for: size) == 12, "\(size)")
-      }
-      #expect(CornerRadius.adjusted(12, for: .accessibility5) == 13.5)  // 13.8 would round up to 14, past the cap
-      #expect(CornerRadius.adjusted(32, for: .accessibility5) == 36.5)  // 36.8 would round up to 37, past the cap
-      #expect(CornerRadius.adjusted(20, for: .accessibility5) == 23)
-      #expect(CornerRadius.adjusted(32, for: .accessibility1) == 33)  // 32.96 rounded to 0.5
-
-      let accessibilityValues = DynamicTypeSize.allCases.filter(\.isAccessibilitySize).map { CornerRadius.adjusted(24, for: $0) }
-      #expect(accessibilityValues == accessibilityValues.sorted())
-      #expect(accessibilityValues.allSatisfy { $0 <= 24 * 1.15 })
-      for value in [CGFloat(4), 6, 8, 10, 12, 14, 18, 20, 24, 28, 32] {
-         #expect(CornerRadius.adjusted(value, for: .accessibility5) <= value * 1.15 + 0.001, "\(value)")
-      }
-   }
-
-   @Test
    func opacityLevels() {
       #expect(
          [Opacity.xxLight, Opacity.xLight, Opacity.light, Opacity.medium, Opacity.strong, Opacity.xStrong, Opacity.xxStrong]
@@ -100,10 +65,10 @@ struct DesignTokenTests {
       )
    }
 
-   @Test(arguments: [(0.05, 0.3825), (0.18, 0.467), (0.90, 0.935)])
-   func opacityMoves35PercentCloserToOpaqueWithIncreasedContrast(value: Double, increased: Double) {
+   @Test(arguments: [(0.05, 0.105_737), (0.18, 0.276_347), (0.90, 0.924_021)])
+   func opacityIsRaisedToThePowerOf075WithIncreasedContrast(value: Double, increased: Double) {
       #expect(Opacity.adjusted(value, for: .standard) == value)
-      #expect(abs(Opacity.adjusted(value, for: .increased) - increased) < 1e-12)
+      #expect(abs(Opacity.adjusted(value, for: .increased) - increased) < 1e-6)
    }
 
    @Test

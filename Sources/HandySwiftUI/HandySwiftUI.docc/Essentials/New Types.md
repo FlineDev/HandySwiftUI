@@ -64,7 +64,7 @@ VStack(alignment: .leading, spacing: Spacing.xSmall) {
 
 `Spacing.medium` is 16 points on iOS, 14 on macOS, 32 on tvOS, 20 on visionOS and 8 on watchOS. The `.font(_:weight:design:)` sizes from `.xxSmall` to `.xxLarge` (see ``SwiftUICore/Font/Size``) are backed by Dynamic Type text styles, with weight and design combinable.
 
-The values adapt to user settings without overdoing it: ``Spacing/adjusted(_:for:)`` and ``CornerRadius/adjusted(_:for:)`` grow gently for the accessibility text sizes (at most 25 % and 15 %), and ``SwiftUICore/View/adaptiveOpacity(_:)`` raises an opacity when Increase Contrast is on.
+Spacings and corner radii stay the same at every text size: support the regular sizes up to `.xxxLarge` and change the layout rather than the values beyond that. ``SwiftUICore/View/adaptiveOpacity(_:)`` and ``Opacity/adjusted(_:for:)`` raise an opacity when Increase Contrast is on.
 
 Build your app's own semantic names on top of the steps:
 

@@ -19,7 +19,8 @@ import SwiftUI
 /// ```
 ///
 /// To follow the user's Increase Contrast setting, use ``SwiftUICore/View/adaptiveOpacity(_:)`` on a view, or pass a value
-/// through ``adjusted(_:for:)``. With increased contrast, each level moves 35 % closer to fully opaque.
+/// through ``adjusted(_:for:)``. With increased contrast, each level is raised to the power of 0.75, for example `light` (0.18) becomes 0.28.
+/// Faint levels get clearly stronger and the levels stay apart.
 ///
 /// A level applied to a color or style, such as `.tint.opacity(Opacity.light)`, does not react to Increase Contrast by itself.
 /// Read `@Environment(\.colorSchemeContrast)` there and pass the level through ``adjusted(_:for:)``:
@@ -34,6 +35,9 @@ import SwiftUI
 ///    }
 /// }
 /// ```
+///
+/// Text on a tinted fill of its own color, such as blue text on a blue background, needs contrast to that fill more than the fill
+/// needs contrast to what lies behind it. Use the low levels (`xxLight` to `light`) for such fills.
 ///
 /// For text and symbols on system surfaces, prefer the hierarchical styles `.primary`, `.secondary`, `.tertiary` and `.quaternary`.
 /// They already adapt to light and dark mode, Increase Contrast and vibrancy.
@@ -61,8 +65,8 @@ public enum Opacity {
 
    /// Adapts an opacity to the user's Increase Contrast setting.
    ///
-   /// With `.standard` contrast the value stays unchanged. With `.increased` contrast it moves 35 % closer to 1.0,
-   /// for example ``light`` (0.18) becomes 0.467.
+   /// With `.standard` contrast the value stays unchanged. With `.increased` contrast it is raised to the power of 0.75,
+   /// for example ``xxLight`` (0.05) becomes 0.106, ``light`` (0.18) becomes 0.276 and ``xxStrong`` (0.90) becomes 0.924.
    ///
    /// - Parameters:
    ///   - value: The opacity to adapt, usually one of the levels such as ``light``.
@@ -70,7 +74,7 @@ public enum Opacity {
    /// - Returns: The opacity to use for this contrast.
    public static func adjusted(_ value: Double, for contrast: ColorSchemeContrast) -> Double {
       switch contrast {
-      case .increased: value + (1 - value) * 0.35
+      case .increased: pow(value, 0.75)
       default: value
       }
    }
@@ -89,7 +93,7 @@ struct AdaptiveOpacityModifier: ViewModifier {
 extension View {
    /// Sets the opacity of this view, raised when the user turned on Increase Contrast.
    ///
-   /// With standard contrast this is the same as `.opacity(value)`. With increased contrast the value moves 35 % closer to 1.0,
+   /// With standard contrast this is the same as `.opacity(value)`. With increased contrast the value is raised to the power of 0.75,
    /// see ``Opacity/adjusted(_:for:)``.
    ///
    /// ```swift
