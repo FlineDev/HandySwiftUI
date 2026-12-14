@@ -38,12 +38,7 @@ struct DetailView: View {
    }
 
    private var header: some View {
-      Image(self.title.backdrop ?? self.title.poster)
-         .resizable()
-         .aspectRatio(contentMode: .fill)
-         .frame(height: Metrics.heroHeight * 0.8)
-         .frame(maxWidth: .infinity)
-         .clipped()
+      FilledImage(name: self.title.backdrop ?? self.title.poster, height: Metrics.heroHeight * 0.8)
          .overlay(alignment: .bottom) {
             TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
                .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))

@@ -55,15 +55,18 @@ struct Gap: View {
    var body: some View {
       TokenReader { tokens in
          let length = tokens.spacing(self.token)
+         // A horizontal gap has no height of its own, so it never stretches the row it sits in.
          Color.clear
-            .frame(width: self.axis == .horizontal ? length : nil, height: self.axis == .vertical ? length : nil)
+            .frame(width: self.axis == .horizontal ? length : nil, height: self.axis == .vertical ? length : 0)
             .overlay {
                if self.showsTokenOverlay {
                   TokenOverlayStyle.spacing.opacity(0.45)
+                     .frame(width: self.axis == .horizontal ? length : nil, height: self.axis == .vertical ? length : 28)
                      .overlay {
                         TokenTag(text: "\(self.token.rawValue) \(formatted(length))", color: TokenOverlayStyle.spacing)
                            .rotationEffect(self.axis == .horizontal && length < 30 ? .degrees(-90) : .zero)
                      }
+                     .allowsHitTesting(false)
                }
             }
       }

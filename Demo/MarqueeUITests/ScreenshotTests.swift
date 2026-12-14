@@ -110,6 +110,8 @@ enum Screenshotter {
       defer { app.terminate() }
 
       guard app.wait(for: .runningForeground, timeout: 30) else { throw CaptureError.notRunning }
+      let marker = app.staticTexts[screen == "detail" ? "Cast" : "Trending Now"]
+      guard marker.waitForExistence(timeout: 30) else { throw CaptureError.notRunning }
       var previous: Data?
       let deadline = Date.now.addingTimeInterval(20)
       while Date.now < deadline {
@@ -126,6 +128,9 @@ enum Screenshotter {
    private static func screenshot(of app: XCUIApplication) -> XCUIScreenshot {
       #if os(macOS)
          app.windows.firstMatch.screenshot()
+      #elseif os(visionOS)
+         // The screen of the visionOS simulator captures black, so this captures the largest window: the app window with its ornaments.
+         app.windows.allElementsBoundByIndex.max { $0.frame.width < $1.frame.width }!.screenshot()
       #else
          XCUIScreen.main.screenshot()
       #endif

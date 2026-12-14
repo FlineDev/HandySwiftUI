@@ -58,12 +58,7 @@ struct HeroBanner: View {
    let title: CatalogTitle
 
    var body: some View {
-      Image(self.title.backdrop ?? self.title.poster)
-         .resizable()
-         .aspectRatio(contentMode: .fill)
-         .frame(height: Metrics.heroHeight)
-         .frame(maxWidth: .infinity)
-         .clipped()
+      FilledImage(name: self.title.backdrop ?? self.title.poster, height: Metrics.heroHeight)
          .overlay(alignment: .bottom) {
             TokenFill(.black, .strong, tagAlignment: .topTrailing)
                .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
@@ -262,5 +257,23 @@ struct WideCard: View {
             .foregroundStyle(.secondary)
       }
       .frame(width: Metrics.wideWidth, alignment: .leading)
+   }
+}
+
+/// An image that fills the full width at a fixed height and crops what does not fit, without widening its container.
+struct FilledImage: View {
+   let name: String
+   let height: CGFloat
+
+   var body: some View {
+      Color.clear
+         .frame(maxWidth: .infinity)
+         .frame(height: self.height)
+         .overlay {
+            Image(self.name)
+               .resizable()
+               .aspectRatio(contentMode: .fill)
+         }
+         .clipped()
    }
 }
