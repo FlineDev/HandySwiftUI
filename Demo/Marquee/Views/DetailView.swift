@@ -112,7 +112,7 @@ struct DetailView: View {
             .background(Color.accentColor)
             .tokenCorners(.medium)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(ActionButtonStyle())
    }
 
    /// White text on the accent color. With Increase Contrast in dark mode the system lightens the accent, so the text turns black to keep its contrast.
@@ -131,7 +131,7 @@ struct DetailView: View {
             .background { TokenFill(.accentColor, .light) }
             .tokenCorners(.medium)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(ActionButtonStyle())
    }
 
    private var cast: some View {

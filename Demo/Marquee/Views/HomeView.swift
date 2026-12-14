@@ -136,7 +136,7 @@ struct PlayButton: View {
             .background(.white)
             .tokenCorners(.medium)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(ActionButtonStyle())
    }
 }
 
@@ -155,7 +155,30 @@ struct SecondaryButton: View {
             .background { TokenFill(.white, .light, tagAlignment: .bottomTrailing) }
             .tokenCorners(.medium)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(ActionButtonStyle())
+   }
+}
+
+/// A button style that keeps the label's own colors and shows focus by lifting the label, because the plain style on tvOS
+/// replaces the background of a focused button and can hide its text.
+struct ActionButtonStyle: ButtonStyle {
+   func makeBody(configuration: Configuration) -> some View {
+      FocusLift(isPressed: configuration.isPressed) { configuration.label }
+   }
+
+   private struct FocusLift<Label: View>: View {
+      let isPressed: Bool
+      @ViewBuilder let label: Label
+
+      @Environment(\.isFocused) private var isFocused
+
+      var body: some View {
+         self.label
+            .scaleEffect(self.isFocused ? 1.08 : 1)
+            .opacity(self.isPressed ? 0.7 : 1)
+            .shadow(color: .black.opacity(self.isFocused ? Opacity.light : 0), radius: Spacing.small, y: Spacing.xSmall)
+            .animation(.snappy, value: self.isFocused)
+      }
    }
 }
 
