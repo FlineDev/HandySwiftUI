@@ -1,9 +1,12 @@
 import HandySwiftUI
 import SwiftUI
 
-/// The detail screen of a title: backdrop, metadata, actions, synopsis, cast and similar titles.
+/// The detail screen of a title: backdrop, metadata, actions, synopsis, episodes of a series, cast and similar titles.
 struct DetailView: View {
    let title: CatalogTitle
+
+   @Environment(\.colorScheme) private var colorScheme
+   @Environment(\.colorSchemeContrast) private var contrast
 
    var body: some View {
       ScrollView {
@@ -17,6 +20,10 @@ struct DetailView: View {
                   .tokenFont(.medium)
                   .fixedSize(horizontal: false, vertical: true)
                Gap(.large)
+               if self.title.kind == .series {
+                  EpisodeList(episodes: Catalog.episodes)
+                  Gap(.large)
+               }
                Text(verbatim: "Cast")
                   .tokenFont(.large, weight: .bold)
                Gap(.small)
@@ -38,41 +45,44 @@ struct DetailView: View {
    }
 
    private var header: some View {
-      FilledImage(name: self.title.backdrop ?? self.title.poster, height: Metrics.heroHeight * 0.8)
-         .overlay(alignment: .bottom) {
-            TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
-               .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
-               .frame(height: Metrics.heroHeight * 0.45)
-         }
-         .overlay(alignment: .bottomLeading) {
-            VStack(alignment: .leading, spacing: 0) {
-               Text(self.title.kind.rawValue.uppercased())
-                  .tokenFont(.xSmall, weight: .bold)
-                  .tokenOpacity(.xStrong)
-               Gap(.xxSmall)
-               Text(self.title.name)
-                  .tokenFont(.xxLarge, weight: .bold)
-               Gap(.xSmall)
-               HStack(spacing: 0) {
-                  Text(self.title.ageRating)
-                     .tokenFont(.xxSmall, weight: .bold)
-                     .tokenPadding(.xxSmall, [.top, .bottom])
-                     .tokenPadding(.xSmall, [.leading, .trailing])
-                     .background { TokenFill(.white, .light) }
-                     .tokenCorners(.xSmall)
-                  Gap(.small, .horizontal)
-                  Text(self.title.metadata)
-                     .tokenFont(.small)
-                  Gap(.small, .horizontal)
-                  Label(String(format: "%.1f", self.title.score), systemImage: "star.fill")
-                     .tokenFont(.small, weight: .semibold)
-                     .foregroundStyle(.yellow)
-               }
+      VStack(alignment: .leading, spacing: 0) {
+         Color.clear.frame(height: Metrics.imageAbovePanel)
+         VStack(alignment: .leading, spacing: 0) {
+            Text(self.title.kind.rawValue.uppercased())
+               .tokenFont(.xSmall, weight: .bold)
+               .tokenOpacity(.xStrong)
+            Gap(.xxSmall)
+            Text(self.title.name)
+               .tokenFont(.xxLarge, weight: .bold)
+            Gap(.xxSmall)
+            Text(self.title.metadata)
+               .tokenFont(.small)
+            Gap(.xSmall)
+            HStack(spacing: 0) {
+               Text(self.title.ageRating)
+                  .tokenFont(.xxSmall, weight: .bold)
+                  .tokenPadding(.xxSmall, [.top, .bottom])
+                  .tokenPadding(.xSmall, [.leading, .trailing])
+                  .background { TokenFill(.white, .light) }
+                  .tokenCorners(.xSmall)
+               Gap(.small, .horizontal)
+               Label(String(format: "%.1f", self.title.score), systemImage: "star.fill")
+                  .tokenFont(.small, weight: .semibold)
+                  .foregroundStyle(.yellow)
             }
-            .foregroundStyle(.white)
-            .tokenPadding(.medium)
          }
-         .environment(\.colorScheme, .dark)
+         .foregroundStyle(.white)
+         .tokenPadding(.medium)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background {
+         Backdrop(name: self.title.backdrop ?? self.title.poster)
+            .overlay {
+               TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
+                  .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
+            }
+      }
+      .environment(\.colorScheme, .dark)
    }
 
    /// Play and Trailer side by side, or stacked when large text does not fit next to each other.
@@ -93,16 +103,21 @@ struct DetailView: View {
 
    private var playButton: some View {
       Button {} label: {
-         Label("Play", systemImage: "play.fill")
+         Label(self.title.kind == .series ? "Play S1 · E1" : "Play", systemImage: "play.fill")
             .tokenFont(.medium, weight: .semibold)
             .frame(maxWidth: Self.buttonMaxWidth)
             .tokenPadding(.small, [.top, .bottom])
             .tokenPadding(.large, [.leading, .trailing])
-            .foregroundStyle(.white)
+            .foregroundStyle(self.onAccent)
             .background(Color.accentColor)
             .tokenCorners(.medium)
       }
       .buttonStyle(.plain)
+   }
+
+   /// White text on the accent color. With Increase Contrast in dark mode the system lightens the accent, so the text turns black to keep its contrast.
+   private var onAccent: Color {
+      self.contrast == .increased && self.colorScheme == .dark ? .black : .white
    }
 
    private var trailerButton: some View {

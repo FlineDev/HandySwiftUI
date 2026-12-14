@@ -2,27 +2,33 @@ import HandySwiftUI
 import SwiftUI
 
 /// Image sizes per platform. They are content sizes, not design tokens.
+///
+/// `imageAbovePanel` is the strip of backdrop above the text of a header. The header grows with its text, not with the image.
 enum Metrics {
    #if os(tvOS)
-      static let heroHeight: CGFloat = 640
+      static let imageAbovePanel: CGFloat = 140
+      static let episodeWidth: CGFloat = 320
       static let posterWidth: CGFloat = 220
       static let wideWidth: CGFloat = 400
       static let compactWidth: CGFloat = 160
       static let readableWidth: CGFloat = 1100
    #elseif os(visionOS)
-      static let heroHeight: CGFloat = 440
+      static let imageAbovePanel: CGFloat = 70
+      static let episodeWidth: CGFloat = 220
       static let posterWidth: CGFloat = 150
       static let wideWidth: CGFloat = 280
       static let compactWidth: CGFloat = 110
       static let readableWidth: CGFloat = 760
    #elseif os(macOS)
-      static let heroHeight: CGFloat = 400
+      static let imageAbovePanel: CGFloat = 60
+      static let episodeWidth: CGFloat = 200
       static let posterWidth: CGFloat = 140
       static let wideWidth: CGFloat = 260
       static let compactWidth: CGFloat = 100
       static let readableWidth: CGFloat = 680
    #else
-      static let heroHeight: CGFloat = 500
+      static let imageAbovePanel: CGFloat = 110
+      static let episodeWidth: CGFloat = 136
       static let posterWidth: CGFloat = 120
       static let wideWidth: CGFloat = 230
       static let compactWidth: CGFloat = 88
@@ -58,18 +64,21 @@ struct HeroBanner: View {
    let title: CatalogTitle
 
    var body: some View {
-      FilledImage(name: self.title.backdrop ?? self.title.poster, height: Metrics.heroHeight)
-         .overlay(alignment: .bottom) {
-            TokenFill(.black, .strong, tagAlignment: .topTrailing)
-               .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
-               .frame(height: Metrics.heroHeight * 0.6)
-         }
-         .overlay(alignment: .bottomLeading) {
-            self.infoPanel
-               .tokenPadding(.medium)
-               .frame(maxWidth: Metrics.readableWidth * 0.75, alignment: .leading)
-         }
-         .environment(\.colorScheme, .dark)
+      VStack(alignment: .leading, spacing: 0) {
+         Color.clear.frame(height: Metrics.imageAbovePanel)
+         self.infoPanel
+            .tokenPadding(.medium)
+            .frame(maxWidth: Metrics.readableWidth * 0.75, alignment: .leading)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background {
+         Backdrop(name: self.title.backdrop ?? self.title.poster)
+            .overlay {
+               TokenFill(.black, .strong, tagAlignment: .topTrailing)
+                  .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
+            }
+      }
+      .environment(\.colorScheme, .dark)
    }
 
    private var infoPanel: some View {
@@ -267,15 +276,12 @@ struct WideCard: View {
    }
 }
 
-/// An image that fills the full width at a fixed height and crops what does not fit, without widening its container.
-struct FilledImage: View {
+/// An image that fills the space of the view it backs and crops what does not fit, without changing that view's size.
+struct Backdrop: View {
    let name: String
-   let height: CGFloat
 
    var body: some View {
       Color.clear
-         .frame(maxWidth: .infinity)
-         .frame(height: self.height)
          .overlay {
             Image(self.name)
                .resizable()

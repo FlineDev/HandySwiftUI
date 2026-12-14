@@ -16,6 +16,8 @@ final class ScreenshotTests: XCTestCase {
    func testHomeDark() throws { try self.verify(screen: "home", appearance: "dark") }
    func testDetailLight() throws { try self.verify(screen: "detail", appearance: "light") }
    func testDetailDark() throws { try self.verify(screen: "detail", appearance: "dark") }
+   func testSeriesLight() throws { try self.verify(screen: "series", appearance: "light") }
+   func testSeriesDark() throws { try self.verify(screen: "series", appearance: "dark") }
 
    private func verify(screen: String, appearance: String) throws {
       let normal = try Screenshotter.capture(screen: screen, appearance: appearance, overlay: false)
@@ -75,7 +77,7 @@ enum Screenshotter {
       defer { app.terminate() }
 
       guard app.wait(for: .runningForeground, timeout: 30) else { throw CaptureError.notRunning }
-      let marker = app.staticTexts[screen == "detail" ? "Cast" : "Trending Now"]
+      let marker = app.staticTexts[["home": "Trending Now", "detail": "Cast", "series": "Episodes"][screen] ?? "Cast"]
       guard marker.waitForExistence(timeout: 30) else { throw CaptureError.notRunning }
       var previous: Data?
       let deadline = Date.now.addingTimeInterval(20)

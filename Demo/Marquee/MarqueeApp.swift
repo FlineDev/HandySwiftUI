@@ -31,7 +31,14 @@ enum LaunchOptions {
       return arguments[index + 1]
    }
 
-   static var opensDetail: Bool { self.value("screen") == "detail" }
+   /// The title whose detail screen opens at launch: the film for `detail`, the series for `series`.
+   static var openedTitle: CatalogTitle? {
+      switch self.value("screen") {
+      case "detail": Catalog.detailShowcase
+      case "series": Catalog.seriesShowcase
+      default: nil
+      }
+   }
 
    static var colorScheme: ColorScheme? {
       switch self.value("appearance") {
@@ -66,7 +73,7 @@ struct RootView: View {
 
    @AppStorage("showsTokenOverlay") private var showsTokenOverlay = false
    @State private var section: Section? = .home
-   @State private var path: [CatalogTitle] = LaunchOptions.opensDetail ? [Catalog.detailShowcase] : []
+   @State private var path: [CatalogTitle] = LaunchOptions.openedTitle.map { [$0] } ?? []
 
    var body: some View {
       self.navigation

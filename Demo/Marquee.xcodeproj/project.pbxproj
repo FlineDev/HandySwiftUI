@@ -17,6 +17,7 @@
 		D0B294C780A384545C605436 /* HandySwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = E55CB7C47188E58CEFA68728 /* HandySwiftUI */; };
 		ED36ECBF2EED8B0B80104885 /* DemoTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19C3BC3B1D90AB37D80D62A2 /* DemoTokens.swift */; };
 		F7A9F26CED2799EA55271F5E /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 637DE2875503AC7A24EE2029 /* DetailView.swift */; };
+		FCA58ACF9A634CADCE0692E1 /* EpisodeList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F9CDB1F112AB6BD468E0EAB /* EpisodeList.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +38,7 @@
 		31BB9C19718A8A6EDC2EA054 /* TokenOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenOverlay.swift; sourceTree = "<group>"; };
 		3413C2E9C99ECE927901879E /* MarqueeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarqueeApp.swift; sourceTree = "<group>"; };
 		4008A22CC8C03698DEEBF42E /* Marquee.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Marquee.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5F9CDB1F112AB6BD468E0EAB /* EpisodeList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EpisodeList.swift; sourceTree = "<group>"; };
 		637DE2875503AC7A24EE2029 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		BA1466826279B1D62927DEBA /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		C8FE5FCAA03E0F5C5D9D2F63 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
@@ -77,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				637DE2875503AC7A24EE2029 /* DetailView.swift */,
+				5F9CDB1F112AB6BD468E0EAB /* EpisodeList.swift */,
 				BA1466826279B1D62927DEBA /* HomeView.swift */,
 			);
 			path = Views;
@@ -225,6 +228,7 @@
 				910976B77E9CC35CA1E788AD /* Catalog.swift in Sources */,
 				ED36ECBF2EED8B0B80104885 /* DemoTokens.swift in Sources */,
 				F7A9F26CED2799EA55271F5E /* DetailView.swift in Sources */,
+				FCA58ACF9A634CADCE0692E1 /* EpisodeList.swift in Sources */,
 				1423FFBD160B05855F3DBC90 /* HomeView.swift in Sources */,
 				5DD4A65A6A609BDBDDC9DA6B /* MarqueeApp.swift in Sources */,
 				197323A7C8DB14FBB9B5413E /* TokenOverlay.swift in Sources */,
