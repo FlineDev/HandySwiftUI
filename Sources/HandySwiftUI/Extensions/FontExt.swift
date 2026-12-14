@@ -16,6 +16,8 @@ extension Font {
    /// | `xLarge`  | `.title`                                   |
    /// | `xxLarge` | `.largeTitle` (`.title` on tvOS)           |
    ///
+   /// On macOS the text styles have fixed sizes, because macOS has no Dynamic Type setting. The sizes still differ from each other there.
+   ///
    /// ```swift
    /// Text("Welcome")
    ///    .font(.xLarge, weight: .bold)
@@ -99,6 +101,21 @@ extension View {
    ///   - design: The design of the font. Defaults to `.default`.
    /// - Returns: A view using the sized font.
    public func font(_ size: Font.Size, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
+      self.font(.sized(size, weight: weight, design: design))
+   }
+}
+
+extension Text {
+   /// Sets the font of this text to the given ``SwiftUICore/Font/Size``, which follows the user's text size setting.
+   ///
+   /// Returns a `Text`, so the result can still be combined with other texts using `+`.
+   ///
+   /// - Parameters:
+   ///   - size: How large the text is, see ``SwiftUICore/Font/Size``.
+   ///   - weight: The weight of the font. Defaults to `.regular`.
+   ///   - design: The design of the font. Defaults to `.default`.
+   /// - Returns: A text using the sized font.
+   public func font(_ size: Font.Size, weight: Font.Weight = .regular, design: Font.Design = .default) -> Text {
       self.font(.sized(size, weight: weight, design: design))
    }
 }

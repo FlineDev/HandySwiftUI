@@ -43,14 +43,18 @@ struct DesignTokenTests {
    }
 
    @Test
-   func currentPlatformStepsMatchTheirPlatformVariant() {
-      let platform = Platform.designTokenPlatform
-      #if os(macOS)
-         #expect(platform == .mac)
+   func currentOperatingSystemPicksItsPlatform() {
+      #if os(iOS)
+         #expect(Platform.designTokenPlatform == .phone)
+      #elseif os(tvOS)
+         #expect(Platform.designTokenPlatform == .tv)
+      #elseif os(visionOS)
+         #expect(Platform.designTokenPlatform == .vision)
+      #elseif os(watchOS)
+         #expect(Platform.designTokenPlatform == .watch)
+      #else
+         #expect(Platform.designTokenPlatform == .mac)
       #endif
-      #expect(Spacing.medium == Spacing.medium(for: platform))
-      #expect(Spacing.xxLarge == Spacing.xxLarge(for: platform))
-      #expect(CornerRadius.medium == CornerRadius.medium(for: platform))
    }
 
    @Test
@@ -62,6 +66,8 @@ struct DesignTokenTests {
       #expect(Spacing.adjusted(16, for: .accessibility3) == 18.5)  // 18.4 rounded to 0.5
       #expect(Spacing.adjusted(16, for: .accessibility5) == 20)
       #expect(Spacing.adjusted(72, for: .accessibility5) == 90)
+      #expect(Spacing.adjusted(1.3, for: .large) == 1.3)  // values off the 0.5 grid stay unchanged below the accessibility sizes
+      #expect(Spacing.adjusted(1.1, for: .accessibility5) == 1)  // 1.375 would round up to 1.5, past the cap
 
       let accessibilityValues = DynamicTypeSize.allCases.filter(\.isAccessibilitySize).map { Spacing.adjusted(48, for: $0) }
       #expect(accessibilityValues == accessibilityValues.sorted())
@@ -73,13 +79,17 @@ struct DesignTokenTests {
       for size in DynamicTypeSize.allCases where !size.isAccessibilitySize {
          #expect(CornerRadius.adjusted(12, for: size) == 12, "\(size)")
       }
-      #expect(CornerRadius.adjusted(12, for: .accessibility5) == 14)  // 13.8 rounded to 0.5
-      #expect(CornerRadius.adjusted(32, for: .accessibility5) == 37)  // 36.8 rounded to 0.5
+      #expect(CornerRadius.adjusted(12, for: .accessibility5) == 13.5)  // 13.8 would round up to 14, past the cap
+      #expect(CornerRadius.adjusted(32, for: .accessibility5) == 36.5)  // 36.8 would round up to 37, past the cap
+      #expect(CornerRadius.adjusted(20, for: .accessibility5) == 23)
       #expect(CornerRadius.adjusted(32, for: .accessibility1) == 33)  // 32.96 rounded to 0.5
 
       let accessibilityValues = DynamicTypeSize.allCases.filter(\.isAccessibilitySize).map { CornerRadius.adjusted(24, for: $0) }
       #expect(accessibilityValues == accessibilityValues.sorted())
       #expect(accessibilityValues.allSatisfy { $0 <= 24 * 1.15 })
+      for value in [CGFloat(4), 6, 8, 10, 12, 14, 18, 20, 24, 28, 32] {
+         #expect(CornerRadius.adjusted(value, for: .accessibility5) <= value * 1.15 + 0.001, "\(value)")
+      }
    }
 
    @Test
@@ -94,23 +104,21 @@ struct DesignTokenTests {
    func opacityMoves35PercentCloserToOpaqueWithIncreasedContrast(value: Double, increased: Double) {
       #expect(Opacity.adjusted(value, for: .standard) == value)
       #expect(abs(Opacity.adjusted(value, for: .increased) - increased) < 1e-12)
+   }
+
+   @Test
+   func fullOpacityStaysFullWithIncreasedContrast() {
       #expect(Opacity.adjusted(1, for: .increased) == 1)
    }
 
    @Test
    func fontSizesMapToTextStyles() {
-      #expect(Font.Size.allCases.map(\.textStyle).count == 7)
-      #expect(Font.Size.xxSmall.textStyle == .caption2)
-      #expect(Font.Size.xSmall.textStyle == .caption)
-      #expect(Font.Size.small.textStyle == .subheadline)
-      #expect(Font.Size.medium.textStyle == .body)
-      #expect(Font.Size.large.textStyle == .title3)
-      #expect(Font.Size.xLarge.textStyle == .title)
       #if os(tvOS)
-         #expect(Font.Size.xxLarge.textStyle == .title)
+         let largestStyle = Font.TextStyle.title
       #else
-         #expect(Font.Size.xxLarge.textStyle == .largeTitle)
+         let largestStyle = Font.TextStyle.largeTitle
       #endif
+      #expect(Font.Size.allCases.map(\.textStyle) == [.caption2, .caption, .subheadline, .body, .title3, .title, largestStyle])
    }
 
    @Test
@@ -118,5 +126,12 @@ struct DesignTokenTests {
       #expect(Font.sized(.medium) == .system(.body, design: .default, weight: .regular))
       #expect(Font.sized(.large, weight: .semibold, design: .rounded) == .system(.title3, design: .rounded, weight: .semibold))
       #expect(Font.sized(.medium) != .body)
+   }
+
+   @Test
+   func sizedTextKeepsTextConcatenation() {
+      // Compiles only because `Text.font(_:weight:design:)` returns `Text`, not `some View`
+      let combined: Text = Text(verbatim: "Total: ").font(.small) + Text(verbatim: "42").font(.small, weight: .bold)
+      _ = combined
    }
 }

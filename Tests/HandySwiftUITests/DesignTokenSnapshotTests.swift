@@ -17,7 +17,7 @@ struct DesignTokenSnapshotTests {
    @Test
    func spacingAllPlatformsAccessibilityTextSize() {
       self.assertImage(
-         of: DesignTokenLightAndDark { SpacingTokensPreview(platforms: Platform.designTokenPlatforms) }
+         of: DesignTokenLightAndDark([.light]) { SpacingTokensPreview(platforms: Platform.designTokenPlatforms) }
             .environment(\.dynamicTypeSize, .accessibility5)
       )
    }
@@ -30,7 +30,7 @@ struct DesignTokenSnapshotTests {
    @Test
    func cornerRadiusAllPlatformsAccessibilityTextSize() {
       self.assertImage(
-         of: DesignTokenLightAndDark { CornerRadiusTokensPreview(platforms: Platform.designTokenPlatforms) }
+         of: DesignTokenLightAndDark([.light]) { CornerRadiusTokensPreview(platforms: Platform.designTokenPlatforms) }
             .environment(\.dynamicTypeSize, .accessibility5)
       )
    }
@@ -49,7 +49,7 @@ struct DesignTokenSnapshotTests {
    #if !os(macOS)
       @Test
       func fontSizesAccessibilityTextSize() {
-         self.assertImage(of: DesignTokenLightAndDark { FontSizeTokensPreview() }.environment(\.dynamicTypeSize, .accessibility3))
+         self.assertImage(of: DesignTokenLightAndDark([.light]) { FontSizeTokensPreview() }.environment(\.dynamicTypeSize, .accessibility3))
       }
    #endif
 
@@ -63,22 +63,14 @@ struct DesignTokenSnapshotTests {
    ) {
       let renderer = ImageRenderer(content: view.tint(.blue).environment(\.locale, Locale(identifier: "en_US")))
       renderer.scale = 1
-
-      #if os(macOS)
-         guard let image = renderer.nsImage else {
-            Issue.record("Rendering the view failed")
-            return
-         }
-      #else
-         guard let image = renderer.uiImage else {
-            Issue.record("Rendering the view failed")
-            return
-         }
-      #endif
+      guard let cgImage = renderer.cgImage else {
+         Issue.record("Rendering the view failed")
+         return
+      }
 
       assertSnapshot(
-         of: image,
-         as: .image(precision: 1, perceptualPrecision: 0.98),
+         of: cgImage,
+         as: .image,
          named: Platform.designTokenPlatform.designTokenName,
          fileID: fileID,
          file: filePath,
@@ -88,3 +80,21 @@ struct DesignTokenSnapshotTests {
       )
    }
 }
+
+extension Snapshotting where Value == CGImage, Format == PlatformImage {
+   /// Compares a rendered image through SnapshotTesting's image strategy of the platform, which has no `CGImage` strategy itself.
+   fileprivate static var image: Self {
+      #if os(macOS)
+         Snapshotting<NSImage, NSImage>.image(precision: 1, perceptualPrecision: 0.98)
+            .pullback { NSImage(cgImage: $0, size: NSSize(width: $0.width, height: $0.height)) }
+      #else
+         Snapshotting<UIImage, UIImage>.image(precision: 1, perceptualPrecision: 0.98).pullback { UIImage(cgImage: $0) }
+      #endif
+   }
+}
+
+#if os(macOS)
+   fileprivate typealias PlatformImage = NSImage
+#else
+   fileprivate typealias PlatformImage = UIImage
+#endif

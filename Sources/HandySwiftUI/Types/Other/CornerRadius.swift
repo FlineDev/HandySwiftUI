@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Platform-aware corner radius steps for cards, buttons, images and other rounded shapes, from `xSmall` to `xLarge`.
 ///
-/// Each step returns the value for the platform the app runs on. The values per platform in points:
+/// Each step returns the value for the platform the app runs on. iPadOS and Mac Catalyst use the iOS values. The values per platform in points:
 ///
 /// | Step     | iOS & iPadOS | macOS | tvOS | visionOS | watchOS |
 /// |----------|-------------:|------:|-----:|---------:|--------:|
@@ -75,7 +75,7 @@ public enum CornerRadius {
    /// Adapts a corner radius to the user's text size setting.
    ///
    /// The value stays unchanged up to `.xxxLarge`. For the five accessibility sizes it grows in even steps
-   /// up to 1.15 times at `.accessibility5`, rounded to 0.5 points. For example, 12 becomes 14 at `.accessibility5`.
+   /// up to 1.15 times at `.accessibility5`, rounded to 0.5 points without passing that cap. For example, 12 becomes 13.5 at `.accessibility5`.
    ///
    /// - Parameters:
    ///   - value: The corner radius to adapt, usually one of the steps such as ``medium``.

@@ -21,6 +21,20 @@ import SwiftUI
 /// To follow the user's Increase Contrast setting, use ``SwiftUICore/View/adaptiveOpacity(_:)`` on a view, or pass a value
 /// through ``adjusted(_:for:)``. With increased contrast, each level moves 35 % closer to fully opaque.
 ///
+/// A level applied to a color or style, such as `.tint.opacity(Opacity.light)`, does not react to Increase Contrast by itself.
+/// Read `@Environment(\.colorSchemeContrast)` there and pass the level through ``adjusted(_:for:)``:
+///
+/// ```swift
+/// struct SelectedBadge: View {
+///    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+///
+///    var body: some View {
+///       Text("Selected")
+///          .background(.tint.opacity(Opacity.adjusted(Opacity.light, for: self.colorSchemeContrast)))
+///    }
+/// }
+/// ```
+///
 /// For text and symbols on system surfaces, prefer the hierarchical styles `.primary`, `.secondary`, `.tertiary` and `.quaternary`.
 /// They already adapt to light and dark mode, Increase Contrast and vibrancy.
 public enum Opacity {
