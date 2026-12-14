@@ -287,6 +287,11 @@ The highlighting is case-insensitive and diacritic-insensitive by default, but y
 - ``SwiftUICore/Color/secondarySystemGroupedBackground``
 - ``SwiftUICore/Color/tertiarySystemGroupedBackground``
 
+### Font
+
+- ``SwiftUICore/Font/Size``
+- ``SwiftUICore/Font/sized(_:weight:design:)``
+
 ### CustomStringConvertible
 
 - ``Swift/CustomStringConvertible/text``
