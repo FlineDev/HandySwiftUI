@@ -53,6 +53,9 @@ jobs:
           echo "Testing on simulator $DEVICE_ID"
           xcodebuild test -scheme HandySwiftUI -destination "id=$DEVICE_ID" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
 
+  # visionOS and macOS screenshots are compared locally only: on hosted runners the visionOS
+  # simulator launches the app too slowly and never renders a stable frame, and the macOS
+  # sidebar shows the desktop picture, which differs between machines.
   demo-screenshots:
     runs-on: xcode-27
     strategy:
@@ -63,8 +66,6 @@ jobs:
             destination: platform=iOS Simulator,name=iPhone 18 Pro
           - platform: tvOS
             destination: platform=tvOS Simulator,name=Apple TV 4K (4th generation)
-          - platform: visionOS
-            destination: platform=visionOS Simulator,name=Apple Vision Pro
 
     steps:
       - uses: actions/checkout@v4
