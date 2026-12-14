@@ -36,6 +36,17 @@ enum Metrics {
    #endif
 }
 
+extension Color {
+   /// Text on a light fill of the accent color. On the glass of visionOS the accent color is too dark for text, so the text uses the primary color there.
+   static var onAccentFill: Color {
+      #if os(visionOS)
+         .primary
+      #else
+         .accentColor
+      #endif
+   }
+}
+
 /// The start screen: a hero banner of the featured title and rows of posters.
 struct HomeView: View {
    var body: some View {

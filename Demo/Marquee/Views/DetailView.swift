@@ -127,7 +127,7 @@ struct DetailView: View {
             .frame(maxWidth: Self.buttonMaxWidth)
             .tokenPadding(.small, [.top, .bottom])
             .tokenPadding(.large, [.leading, .trailing])
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Color.onAccentFill)
             .background { TokenFill(.accentColor, .light) }
             .tokenCorners(.medium)
       }
@@ -170,7 +170,7 @@ struct CastChip: View {
       HStack(spacing: 0) {
          Text(self.initials)
             .tokenFont(.xSmall, weight: .bold)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Color.onAccentFill)
             .tokenPadding(.xSmall)
             .background { TokenFill(color: .accentColor, token: .light, shape: Circle(), tagAlignment: .bottom) }
          Gap(.xSmall, .horizontal)

@@ -41,7 +41,7 @@ struct SeasonChip: View {
       Button(action: self.action) {
          Text(verbatim: "Season \(self.season)")
             .tokenFont(.small, weight: .semibold)
-            .foregroundStyle(self.isSelected ? Color.accentColor : .primary)
+            .foregroundStyle(self.isSelected ? Color.onAccentFill : .primary)
             .tokenPadding(.xSmall, [.top, .bottom])
             .tokenPadding(.medium, [.leading, .trailing])
             .background {
