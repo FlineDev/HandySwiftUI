@@ -41,10 +41,6 @@ enum LaunchOptions {
       }
    }
 
-   static var tuning: TokenTuning {
-      self.value("tuning").flatMap(TokenTuning.variant(id:)) ?? .library
-   }
-
    static var isTakingScreenshots: Bool { self.value("screen") != nil }
 }
 
@@ -75,7 +71,8 @@ struct RootView: View {
    var body: some View {
       self.navigation
          .environment(\.showsTokenOverlay, self.showsTokenOverlay)
-         .environment(\.tokenTuning, LaunchOptions.tuning)
+         // Spacing and corner radii stay fixed, so the app supports the regular text sizes, not the accessibility sizes.
+         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
          .preferredColorScheme(LaunchOptions.colorScheme)
          #if os(iOS)
             .statusBarHidden(LaunchOptions.isTakingScreenshots)

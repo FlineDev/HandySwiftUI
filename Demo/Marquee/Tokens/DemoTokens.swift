@@ -50,53 +50,28 @@ enum OpacityToken: String, CaseIterable {
    }
 }
 
-/// Turns token values into the values the views use, following the user's settings.
-///
-/// The default uses HandySwiftUI's `adjusted` functions. The other tunings exist only to compare candidate formulas side by side.
-struct TokenTuning: Sendable {
-   let id: String
-   let title: String
-   let opacity: @Sendable (OpacityToken, ColorSchemeContrast) -> Double
-   let spacing: @Sendable (CGFloat, DynamicTypeSize) -> CGFloat
-   let cornerRadius: @Sendable (CGFloat, DynamicTypeSize) -> CGFloat
-
-   static let library = TokenTuning(
-      id: "library",
-      title: "HandySwiftUI",
-      opacity: { token, contrast in Opacity.adjusted(token.value, for: contrast) },
-      spacing: { value, size in Spacing.adjusted(value, for: size) },
-      cornerRadius: { value, size in CornerRadius.adjusted(value, for: size) }
-   )
-}
-
 extension EnvironmentValues {
    /// Whether the views draw the token overlay: tinted gaps, outlined corners and labels for opacities and font sizes.
    @Entry var showsTokenOverlay = false
-
-   @Entry var tokenTuning = TokenTuning.library
 }
 
 /// Reads the environment once and resolves token values for a view.
 struct ResolvedTokens {
-   let tuning: TokenTuning
-   let dynamicTypeSize: DynamicTypeSize
    let contrast: ColorSchemeContrast
 
-   func spacing(_ token: SpacingToken) -> CGFloat { self.tuning.spacing(token.value, self.dynamicTypeSize) }
-   func radius(_ token: RadiusToken) -> CGFloat { self.tuning.cornerRadius(token.value, self.dynamicTypeSize) }
-   func opacity(_ token: OpacityToken) -> Double { self.tuning.opacity(token, self.contrast) }
+   func spacing(_ token: SpacingToken) -> CGFloat { token.value }
+   func radius(_ token: RadiusToken) -> CGFloat { token.value }
+   func opacity(_ token: OpacityToken) -> Double { Opacity.adjusted(token.value, for: self.contrast) }
 }
 
 /// Resolves the token values from the environment and passes them to its content.
 struct TokenReader<Content: View>: View {
-   @Environment(\.tokenTuning) private var tuning
-   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
    @Environment(\.colorSchemeContrast) private var contrast
 
    @ViewBuilder let content: (ResolvedTokens) -> Content
 
    var body: some View {
-      self.content(ResolvedTokens(tuning: self.tuning, dynamicTypeSize: self.dynamicTypeSize, contrast: self.contrast))
+      self.content(ResolvedTokens(contrast: self.contrast))
    }
 }
 

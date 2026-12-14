@@ -31,42 +31,6 @@ final class ScreenshotTests: XCTestCase {
    }
 }
 
-/// Screenshots of the token variants for comparing formulas. Runs only with `TEST_RUNNER_MARQUEE_VARIANTS=1`.
-@MainActor
-final class VariantScreenshotTests: XCTestCase {
-   override func setUpWithError() throws {
-      self.continueAfterFailure = false
-      try XCTSkipUnless(ProcessInfo.processInfo.environment["MARQUEE_VARIANTS"] == "1", "Variant screenshots run on request only.")
-   }
-
-   func testContrastVariants() throws {
-      let ids = ["contrast-standard", "contrast-current", "contrast-power", "contrast-step", "contrast-mild"]
-      for id in ids {
-         for screen in ["home", "detail"] {
-            let shot = try Screenshotter.capture(screen: screen, appearance: "light", overlay: false, extra: ["-tuning", id])
-            try Screenshotter.export(LabeledShot(label: "Increase Contrast · \(id)", image: shot), name: "Variant-\(id)-\(screen)")
-         }
-      }
-   }
-
-   func testTextSizeVariants() throws {
-      let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
-      let runs: [(id: String, extra: [String])] = [
-         ("size-reference", ["-tuning", "size-current"]),
-         ("size-none", ["-tuning", "size-none"] + large),
-         ("size-current", ["-tuning", "size-current"] + large),
-         ("size-strong", ["-tuning", "size-strong"] + large),
-         ("size-early", ["-tuning", "size-early"] + large),
-      ]
-      for run in runs {
-         for screen in ["home", "detail"] {
-            let shot = try Screenshotter.capture(screen: screen, appearance: "light", overlay: false, extra: run.extra)
-            try Screenshotter.export(LabeledShot(label: "Text size · \(run.id)", image: shot), name: "Variant-\(run.id)-\(screen)")
-         }
-      }
-   }
-}
-
 #if os(macOS)
    typealias PlatformImage = NSImage
 
@@ -230,23 +194,5 @@ struct PairComposite: ExportableComposite {
             Text(verbatim: self.caption).font(.system(size: 16, weight: .semibold))
          }
       }
-   }
-}
-
-/// One screenshot with a label above, for the variant comparisons.
-struct LabeledShot: ExportableComposite {
-   let label: String
-   let image: PlatformImage
-
-   var exportWidth: CGFloat { 900 }
-
-   var body: some View {
-      VStack(spacing: 10) {
-         Text(verbatim: self.label).font(.system(size: 24, weight: .bold))
-         Image(platformImage: self.image).resizable().aspectRatio(contentMode: .fit)
-      }
-      .padding(16)
-      .foregroundStyle(.black)
-      .background(Color.white)
    }
 }
