@@ -187,7 +187,7 @@ extension ExportableComposite {
 /// One screen in normal mode and with the token overlay: side by side for portrait screens, stacked for landscape screens.
 struct PairComposite: ExportableComposite {
    /// The width of the stored reference images. Small on purpose: the repository holds them, the export folder holds the large ones.
-   static var referenceWidth: CGFloat { Screenshotter.isLandscape ? 900 : 700 }
+   static var referenceWidth: CGFloat { Screenshotter.isLandscape ? 450 : 350 }
 
    let title: String
    let normal: PlatformImage
