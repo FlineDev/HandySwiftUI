@@ -19,9 +19,15 @@ enum ReferenceImage {
       let actual = try XCTUnwrap(self.cgImage(of: image))
 
       guard FileManager.default.fileExists(atPath: url.path()) else {
-         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-         try self.writePNG(actual, to: url)
-         XCTFail("Recorded a new reference image at \(url.path()). Look at it, then run the test again.")
+         do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try self.writePNG(actual, to: url)
+            XCTFail("Recorded a new reference image at \(url.path()). Look at it, then run the test again.")
+         } catch {
+            // The macOS test runner is sandboxed and cannot write into the source folder.
+            self.attach(actual, name: name)
+            XCTFail("No reference image at \(url.path()). The new image is attached to the test result as \(name).")
+         }
          return
       }
 
@@ -80,11 +86,12 @@ enum ReferenceImage {
    }
 
    private static func attach(_ image: CGImage, name: String) {
-      #if os(macOS)
-         let attachment = XCTAttachment(image: NSImage(cgImage: image, size: .zero))
-      #else
-         let attachment = XCTAttachment(image: UIImage(cgImage: image))
-      #endif
+      let data = NSMutableData()
+      if let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) {
+         CGImageDestinationAddImage(destination, image, nil)
+         CGImageDestinationFinalize(destination)
+      }
+      let attachment = XCTAttachment(data: data as Data, uniformTypeIdentifier: UTType.png.identifier)
       attachment.name = name
       attachment.lifetime = .keepAlways
       XCTContext.runActivity(named: name) { $0.add(attachment) }

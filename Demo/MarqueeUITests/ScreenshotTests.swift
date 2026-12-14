@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import XCTest
 
 /// Takes real screenshots of the demo app on the platform the tests run on and checks them against reference composites.
@@ -140,14 +141,18 @@ enum Screenshotter {
    @MainActor
    static func export(_ view: some ExportableComposite, name: String) throws {
       guard let image = view.render(width: view.exportWidth) else { throw CaptureError.renderFailed }
-      let attachment = XCTAttachment(image: image)
+      let png = try XCTUnwrap(image.pngData())
+      let attachment = XCTAttachment(data: png, uniformTypeIdentifier: UTType.png.identifier)
       attachment.name = name
       attachment.lifetime = .keepAlways
       XCTContext.runActivity(named: name) { $0.add(attachment) }
 
-      guard let folder = ProcessInfo.processInfo.environment["MARQUEE_EXPORT_DIR"] else { return }
-      try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-      try XCTUnwrap(image.pngData()).write(to: URL(filePath: folder).appending(path: "\(name).png"))
+      // The macOS test runner is sandboxed; there the attachment in the test result is the export.
+      #if !os(macOS)
+         guard let folder = ProcessInfo.processInfo.environment["MARQUEE_EXPORT_DIR"] else { return }
+         try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+         try png.write(to: URL(filePath: folder).appending(path: "\(name).png"))
+      #endif
    }
 
    enum CaptureError: Error {
