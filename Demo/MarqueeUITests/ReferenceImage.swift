@@ -80,9 +80,11 @@ enum ReferenceImage {
    }
 
    private static func writePNG(_ image: CGImage, to url: URL) throws {
-      let destination = try XCTUnwrap(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
+      guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+         throw CocoaError(.fileWriteNoPermission, userInfo: [NSFilePathErrorKey: url.path()])
+      }
       CGImageDestinationAddImage(destination, image, nil)
-      XCTAssertTrue(CGImageDestinationFinalize(destination))
+      guard CGImageDestinationFinalize(destination) else { throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: url.path()]) }
    }
 
    private static func attach(_ image: CGImage, name: String) {
