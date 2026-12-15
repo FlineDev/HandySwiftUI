@@ -8,18 +8,23 @@ struct DetailView: View {
    @Environment(\.colorScheme) private var colorScheme
    @Environment(\.colorSchemeContrast) private var contrast
 
+   private static let wideLayoutWidth: CGFloat = 800
+
    var body: some View {
-      ScrollView {
+      ArtworkScrollView { width, artworkInsets in
+         let isWide = width >= Self.wideLayoutWidth
          VStack(alignment: .leading, spacing: 0) {
-            self.header
+            self.header(isWide: isWide, artworkInsets: artworkInsets)
             VStack(alignment: .leading, spacing: 0) {
-               Gap(.medium)
-               self.actions
-               Gap(.large)
-               Text(self.title.synopsis)
-                  .tokenFont(.medium)
-                  .fixedSize(horizontal: false, vertical: true)
-               Gap(.large)
+               if isWide {
+                  Gap(.large)
+               } else {
+                  Gap(.medium)
+                  self.actions(overArtwork: false)
+                  Gap(.large)
+                  self.synopsis
+                  Gap(.large)
+               }
                if self.title.kind == .series {
                   EpisodeList(episodes: Catalog.episodes)
                   Gap(.large)
@@ -29,50 +34,47 @@ struct DetailView: View {
                Gap(.small)
                self.cast
             }
-            .frame(maxWidth: Metrics.readableWidth, alignment: .leading)
-            .tokenPadding(.medium, [.leading, .trailing])
-            Gap(.xLarge)
+            .frame(maxWidth: isWide ? .infinity : Metrics.readableWidth, alignment: .leading)
+            .shelfInset()
+            Gap(.large)
             Shelf(heading: "More Like This", titles: Catalog.titles.filter { $0.id != self.title.id }, style: .compact)
             Gap(.xLarge)
          }
       }
-      .scrollIndicators(.hidden)
       #if os(iOS)
-         .ignoresSafeArea(edges: .top)
          .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
          .navigationBarTitleDisplayMode(.inline)
       #endif
    }
 
-   private var header: some View {
+   private func header(isWide: Bool, artworkInsets: EdgeInsets) -> some View {
       VStack(alignment: .leading, spacing: 0) {
          Color.clear.frame(height: Metrics.imageAbovePanel)
-         VStack(alignment: .leading, spacing: 0) {
-            Text(self.title.kind.rawValue.uppercased())
-               .tokenFont(.xSmall, weight: .bold)
-               .tokenOpacity(.xStrong)
-            Gap(.xxSmall)
-            Text(self.title.name)
-               .tokenFont(.xxLarge, weight: .bold)
-            Gap(.xxSmall)
-            Text(self.title.metadata)
-               .tokenFont(.small)
-            Gap(.xSmall)
-            HStack(spacing: 0) {
-               Text(self.title.ageRating)
-                  .tokenFont(.xxSmall, weight: .bold)
-                  .tokenPadding(.xxSmall, [.top, .bottom])
-                  .tokenPadding(.xSmall, [.leading, .trailing])
-                  .background { TokenFill(.white, .light) }
-                  .tokenCorners(.xSmall)
-               Gap(.small, .horizontal)
-               Label(String(format: "%.1f", self.title.score), systemImage: "star.fill")
-                  .tokenFont(.small, weight: .semibold)
-                  .foregroundStyle(.yellow)
+         Group {
+            if isWide {
+               HStack(alignment: .bottom, spacing: Spacing.large) {
+                  self.titleBlock
+                     .frame(maxWidth: .infinity, alignment: .leading)
+                  VStack(alignment: .leading, spacing: 0) {
+                     self.synopsis
+                     Gap(.medium)
+                     self.actions(overArtwork: true)
+                  }
+                  .frame(maxWidth: Metrics.readableWidth / 2, alignment: .leading)
+                  .tokenPadding(.medium)
+                  .background { TokenFill(.black, .strong, tagAlignment: .topTrailing) }
+                  .tokenCorners(.large)
+               }
+               #if os(tvOS)
+                  .focusSection()
+               #endif
+            } else {
+               self.titleBlock
             }
          }
          .foregroundStyle(.white)
-         .tokenPadding(.medium)
+         .shelfInset()
+         .tokenPadding(.medium, [.top, .bottom])
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
@@ -81,22 +83,51 @@ struct DetailView: View {
                TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
                   .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
             }
+            .padding(artworkInsets)
       }
       .environment(\.colorScheme, .dark)
    }
 
+   private var titleBlock: some View {
+      VStack(alignment: .leading, spacing: 0) {
+         Text(self.title.kind.rawValue.uppercased())
+            .tokenFont(.xSmall, weight: .bold)
+            .tokenOpacity(.xStrong)
+         Gap(.xxSmall)
+         Text(self.title.name)
+            .tokenFont(.xxLarge, weight: .bold)
+         Gap(.xxSmall)
+         Text(self.title.metadata)
+            .tokenFont(.small)
+         Gap(.xSmall)
+         HStack(spacing: 0) {
+            AgeRatingBadge(rating: self.title.ageRating, fill: .white, opacity: .light)
+            Gap(.small, .horizontal)
+            Label(String(format: "%.1f", self.title.score), systemImage: "star.fill")
+               .tokenFont(.small, weight: .semibold)
+               .foregroundStyle(.yellow)
+         }
+      }
+   }
+
+   private var synopsis: some View {
+      Text(self.title.synopsis)
+         .tokenFont(.medium)
+         .fixedSize(horizontal: false, vertical: true)
+   }
+
    /// Play and Trailer side by side, or stacked when large text does not fit next to each other.
-   private var actions: some View {
+   private func actions(overArtwork: Bool) -> some View {
       ViewThatFits(in: .horizontal) {
          HStack(spacing: 0) {
             self.playButton
             Gap(.small, .horizontal)
-            self.trailerButton
+            self.trailerButton(overArtwork: overArtwork)
          }
          VStack(alignment: .leading, spacing: 0) {
             self.playButton
             Gap(.small)
-            self.trailerButton
+            self.trailerButton(overArtwork: overArtwork)
          }
       }
    }
@@ -120,15 +151,17 @@ struct DetailView: View {
       self.contrast == .increased && self.colorScheme == .dark ? .black : .white
    }
 
-   private var trailerButton: some View {
+   private func trailerButton(overArtwork: Bool) -> some View {
       Button {} label: {
          Label("Trailer", systemImage: "film")
             .tokenFont(.medium, weight: .semibold)
             .frame(maxWidth: Self.buttonMaxWidth)
             .tokenPadding(.small, [.top, .bottom])
             .tokenPadding(.large, [.leading, .trailing])
-            .foregroundStyle(Color.onAccentFill)
-            .background { TokenFill(.accentColor, .light) }
+            .foregroundStyle(overArtwork ? .white : Color.onAccentFill)
+            .background {
+               TokenFill(overArtwork ? .white : .accentColor, .light)
+            }
             .tokenCorners(.medium)
       }
       .buttonStyle(.plain)
@@ -137,7 +170,7 @@ struct DetailView: View {
    private var cast: some View {
       ScrollView(.horizontal) {
          HStack(spacing: 0) {
-            ForEach(Array(self.title.cast.enumerated()), id: \.offset) { index, name in
+            ForEach(Array(self.title.cast.enumerated()), id: \.element) { index, name in
                if index > 0 {
                   Gap(.small, .horizontal)
                }
@@ -172,7 +205,7 @@ struct CastChip: View {
             .tokenFont(.xSmall, weight: .bold)
             .foregroundStyle(Color.onAccentFill)
             .tokenPadding(.xSmall)
-            .background { TokenFill(color: .accentColor, token: .light, shape: Circle(), tagAlignment: .bottom) }
+            .background { TokenFill(color: .accentColor, token: .light, shape: Capsule(), tagAlignment: .bottom) }
          Gap(.xSmall, .horizontal)
          Text(self.name)
             .tokenFont(.small)
@@ -180,7 +213,8 @@ struct CastChip: View {
       }
       .tokenPadding(.xxSmall, [.top, .bottom, .leading])
       .tokenPadding(.small, .trailing)
-      .background { TokenFill(.primary, .xxLight) }
-      .tokenCorners(.xLarge)
+      .background { TokenFill(color: .primary, token: .xxLight, shape: Capsule()) }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(self.name)
    }
 }

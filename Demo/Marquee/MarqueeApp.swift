@@ -47,8 +47,6 @@ enum LaunchOptions {
       default: nil
       }
    }
-
-   static var isTakingScreenshots: Bool { self.value("screen") != nil }
 }
 
 /// The app's navigation in the idiom of each platform: tabs on iOS, tvOS and visionOS, a sidebar on macOS.
@@ -81,9 +79,6 @@ struct RootView: View {
          // Spacing and corner radii stay fixed, so the app supports the regular text sizes, not the accessibility sizes.
          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
          .preferredColorScheme(LaunchOptions.colorScheme)
-         #if os(iOS)
-            .statusBarHidden(LaunchOptions.isTakingScreenshots)
-         #endif
    }
 
    @ViewBuilder

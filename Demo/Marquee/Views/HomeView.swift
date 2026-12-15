@@ -28,6 +28,7 @@ enum Metrics {
       static let readableWidth: CGFloat = 680
    #else
       static let imageAbovePanel: CGFloat = 110
+      static let featuredImageAbovePanel: CGFloat = 148
       static let episodeWidth: CGFloat = 136
       static let posterWidth: CGFloat = 120
       static let wideWidth: CGFloat = 230
@@ -50,9 +51,9 @@ extension Color {
 /// The start screen: a hero banner of the featured title and rows of posters.
 struct HomeView: View {
    var body: some View {
-      ScrollView {
+      ArtworkScrollView { _, artworkInsets in
          VStack(alignment: .leading, spacing: 0) {
-            HeroBanner(title: Catalog.featured)
+            HeroBanner(title: Catalog.featured, artworkInsets: artworkInsets)
             Gap(.large)
             Shelf(heading: "Trending Now", titles: Catalog.trending, style: .poster)
             Gap(.large)
@@ -62,10 +63,46 @@ struct HomeView: View {
             Gap(.xLarge)
          }
       }
-      .scrollIndicators(.hidden)
       #if os(iOS)
-         .ignoresSafeArea(edges: .top)
          .toolbarVisibility(.hidden, for: .navigationBar)
+      #endif
+   }
+}
+
+/// The scroll content starts under the top chrome. On Apple TV only the artwork crosses the horizontal safe area.
+struct ArtworkScrollView<Content: View>: View {
+   @ViewBuilder let content: (CGFloat, EdgeInsets) -> Content
+
+   var body: some View {
+      GeometryReader { geometry in
+         ScrollView {
+            self.content(geometry.size.width, Self.artworkInsets(for: geometry))
+         }
+         .scrollIndicators(.hidden)
+         .ignoresSafeArea(edges: .top)
+         #if os(tvOS)
+            .scrollClipDisabled()
+         #elseif os(macOS)
+            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+         #endif
+      }
+   }
+
+   private static func artworkInsets(for geometry: GeometryProxy) -> EdgeInsets {
+      #if os(tvOS)
+         EdgeInsets(top: 0, leading: -geometry.safeAreaInsets.leading, bottom: 0, trailing: -geometry.safeAreaInsets.trailing)
+      #else
+         EdgeInsets()
+      #endif
+   }
+}
+
+extension View {
+   func shelfInset() -> some View {
+      #if os(tvOS)
+         self
+      #else
+         self.tokenPadding(.medium, [.leading, .trailing])
       #endif
    }
 }
@@ -73,23 +110,42 @@ struct HomeView: View {
 /// The featured title over its backdrop, with a scrim and a translucent info panel.
 struct HeroBanner: View {
    let title: CatalogTitle
+   let artworkInsets: EdgeInsets
 
    var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-         Color.clear.frame(height: Metrics.imageAbovePanel)
+         Color.clear.frame(height: Self.artworkHeight)
          self.infoPanel
-            .tokenPadding(.medium)
+            .shelfInset()
+            .tokenPadding(.medium, [.top, .bottom])
             .frame(maxWidth: Metrics.readableWidth * 0.75, alignment: .leading)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
-         Backdrop(name: self.title.backdrop ?? self.title.poster)
+         Backdrop(name: self.title.backdrop ?? self.title.poster, alignment: Self.artworkAlignment)
             .overlay {
-               TokenFill(.black, .strong, tagAlignment: .topTrailing)
-                  .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
+               TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
+                  .mask(LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
             }
+            .padding(self.artworkInsets)
       }
       .environment(\.colorScheme, .dark)
+   }
+
+   private static var artworkHeight: CGFloat {
+      #if os(iOS)
+         Metrics.featuredImageAbovePanel
+      #else
+         Metrics.imageAbovePanel
+      #endif
+   }
+
+   private static var artworkAlignment: Alignment {
+      #if os(iOS)
+         .trailing
+      #else
+         .center
+      #endif
    }
 
    private var infoPanel: some View {
@@ -184,7 +240,7 @@ struct Shelf: View {
       VStack(alignment: .leading, spacing: 0) {
          Text(self.heading)
             .tokenFont(.large, weight: .bold)
-            .tokenPadding(.medium, [.leading, .trailing])
+            .shelfInset()
          Gap(.small)
          ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: 0) {
@@ -202,7 +258,7 @@ struct Shelf: View {
                   #endif
                }
             }
-            .tokenPadding(.medium, [.leading, .trailing])
+            .shelfInset()
          }
          .scrollIndicators(.hidden)
          .scrollClipDisabled()
@@ -236,6 +292,10 @@ struct PosterCard: View {
             .aspectRatio(2 / 3, contentMode: .fill)
             .frame(width: self.width, height: self.width * 1.5)
             .tokenCorners(self.radius)
+            .overlay(alignment: .topTrailing) {
+               AgeRatingBadge(rating: self.title.ageRating, fill: .black, opacity: .xStrong)
+                  .tokenPadding(.xSmall)
+            }
          if self.showsCaption {
             Gap(.xSmall)
             Text(self.title.name)
@@ -248,6 +308,24 @@ struct PosterCard: View {
          }
       }
       .frame(width: self.width, alignment: .leading)
+   }
+}
+
+/// The age rating stays legible against artwork of any color.
+struct AgeRatingBadge: View {
+   let rating: String
+   let fill: Color
+   let opacity: OpacityToken
+
+   var body: some View {
+      Text(self.rating)
+         .tokenFont(.xxSmall, weight: .bold)
+         .foregroundStyle(.white)
+         .tokenPadding(.xxSmall, [.top, .bottom])
+         .tokenPadding(.xSmall, [.leading, .trailing])
+         .background { TokenFill(self.fill, self.opacity) }
+         .tokenCorners(.xSmall)
+         .accessibilityLabel("Age rating: \(self.rating)")
    }
 }
 
@@ -290,10 +368,11 @@ struct WideCard: View {
 /// An image that fills the space of the view it backs and crops what does not fit, without changing that view's size.
 struct Backdrop: View {
    let name: String
+   var alignment: Alignment = .center
 
    var body: some View {
       Color.clear
-         .overlay {
+         .overlay(alignment: self.alignment) {
             Image(self.name)
                .resizable()
                .aspectRatio(contentMode: .fill)
