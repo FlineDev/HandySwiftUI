@@ -13,6 +13,7 @@ struct MarqueeApp: App {
       #if os(macOS)
          .defaultSize(width: 1280, height: 800)
          .defaultPosition(.topLeading)
+         .windowToolbarStyle(.unified(showsTitle: false))
          .restorationBehavior(.disabled)
          .windowResizability(.contentMinSize)
       #elseif os(visionOS)
