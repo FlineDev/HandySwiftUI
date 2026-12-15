@@ -7,6 +7,9 @@ struct DetailView: View {
 
    @Environment(\.colorScheme) private var colorScheme
    @Environment(\.colorSchemeContrast) private var contrast
+   #if os(tvOS)
+      @FocusState private var isTrailerFocused: Bool
+   #endif
 
    private static let wideLayoutWidth: CGFloat = 800
 
@@ -27,6 +30,10 @@ struct DetailView: View {
                }
                if self.title.kind == .series {
                   EpisodeList(episodes: Catalog.episodes)
+                  #if os(tvOS)
+                     .frame(maxWidth: .infinity, alignment: .leading)
+                     .focusSection()
+                  #endif
                   Gap(.large)
                }
                Text(verbatim: "Cast")
@@ -42,7 +49,9 @@ struct DetailView: View {
          }
       }
       #if os(iOS)
-         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+         .toolbarBackground(Color.clear, for: .navigationBar)
+         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+         .toolbarColorScheme(.dark, for: .navigationBar)
          .navigationBarTitleDisplayMode(.inline)
       #endif
    }
@@ -158,13 +167,23 @@ struct DetailView: View {
             .frame(maxWidth: Self.buttonMaxWidth)
             .tokenPadding(.small, [.top, .bottom])
             .tokenPadding(.large, [.leading, .trailing])
-            .foregroundStyle(overArtwork ? .white : Color.onAccentFill)
+            .foregroundStyle(self.trailerForeground(overArtwork: overArtwork))
             .background {
                TokenFill(overArtwork ? .white : .accentColor, .light)
             }
             .tokenCorners(.medium)
       }
       .buttonStyle(.plain)
+      #if os(tvOS)
+         .focused(self.$isTrailerFocused)
+      #endif
+   }
+
+   private func trailerForeground(overArtwork: Bool) -> Color {
+      #if os(tvOS)
+         if self.isTrailerFocused { return .black }
+      #endif
+      return overArtwork ? .white : .onAccentFill
    }
 
    private var cast: some View {

@@ -20,6 +20,43 @@ final class ScreenshotTests: XCTestCase {
    func testSeriesLight() throws { try self.verify(screen: "series", appearance: "light") }
    func testSeriesDark() throws { try self.verify(screen: "series", appearance: "dark") }
 
+   #if os(tvOS)
+      func testSeriesActionsConnectToSeasons() {
+         let app = XCUIApplication()
+         app.launchArguments = ["-screen", "series", "-appearance", "dark", "-showsTokenOverlay", "NO"]
+         app.launch()
+         defer { app.terminate() }
+
+         let play = app.buttons["Play S1 · E1"]
+         let trailer = app.buttons["Trailer"]
+         let focusedSeason = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND hasFocus == YES", "Season ")).firstMatch
+         XCTAssertTrue(play.waitForExistence(timeout: 10))
+
+         let remote = XCUIRemote.shared
+         if !play.hasFocus {
+            remote.press(.down)
+         }
+         XCTAssertTrue(play.wait(for: \.hasFocus, toEqual: true, timeout: 5))
+         self.attachFocusedScreen(named: "tvOS-Focus-Play")
+         remote.press(.right)
+         XCTAssertTrue(trailer.wait(for: \.hasFocus, toEqual: true, timeout: 5))
+         self.attachFocusedScreen(named: "tvOS-Focus-Trailer")
+         remote.press(.left)
+         XCTAssertTrue(play.wait(for: \.hasFocus, toEqual: true, timeout: 5))
+         remote.press(.down)
+         XCTAssertTrue(focusedSeason.waitForExistence(timeout: 5))
+         remote.press(.up)
+         XCTAssertTrue(play.wait(for: \.hasFocus, toEqual: true, timeout: 5))
+      }
+
+      private func attachFocusedScreen(named name: String) {
+         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+         attachment.name = name
+         attachment.lifetime = .keepAlways
+         self.add(attachment)
+      }
+   #endif
+
    private func verify(screen: String, appearance: String) throws {
       let normal = try Screenshotter.capture(screen: screen, appearance: appearance, overlay: false)
       let overlay = try Screenshotter.capture(screen: screen, appearance: appearance, overlay: true)
