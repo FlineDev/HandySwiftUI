@@ -71,7 +71,7 @@ struct DetailView: View {
                   }
                   .frame(maxWidth: Metrics.readableWidth / 2, alignment: .leading)
                   .tokenPadding(.medium)
-                  .background { TokenFill(.black, .xxStrong, tagAlignment: .topTrailing) }
+                  .background(.regularMaterial)
                   .tokenCorners(.large)
                }
                #if os(tvOS)
@@ -89,7 +89,7 @@ struct DetailView: View {
       .background {
          Backdrop(name: self.title.backdrop ?? self.title.poster)
             .overlay {
-               TokenFill(.black, .xxStrong, tagAlignment: .topTrailing)
+               TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
                   .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
             }
             .padding(artworkInsets)
@@ -110,7 +110,7 @@ struct DetailView: View {
             .tokenFont(.small)
          Gap(.xSmall)
          HStack(spacing: 0) {
-            AgeRatingBadge(rating: self.title.ageRating, fill: .white, opacity: .light)
+            AgeRatingBadge(rating: self.title.ageRating)
             Gap(.small, .horizontal)
             Label(String(format: "%.1f", self.title.score), systemImage: "star.fill")
                .tokenFont(.small, weight: .semibold)

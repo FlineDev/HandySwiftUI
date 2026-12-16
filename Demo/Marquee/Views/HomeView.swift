@@ -124,7 +124,7 @@ struct HeroBanner: View {
       .background {
          Backdrop(name: self.title.backdrop ?? self.title.poster, alignment: Self.artworkAlignment)
             .overlay {
-               TokenFill(.black, .xxStrong, tagAlignment: .topTrailing)
+               TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
                   .mask(LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
             }
             .padding(self.artworkInsets)
@@ -184,7 +184,7 @@ struct HeroBanner: View {
       }
       .foregroundStyle(.white)
       .tokenPadding(.medium)
-      .background { TokenFill(.black, .xxStrong, tagAlignment: .topTrailing) }
+      .background(.regularMaterial)
       .tokenCorners(.large)
    }
 }
@@ -293,7 +293,7 @@ struct PosterCard: View {
             .frame(width: self.width, height: self.width * 1.5)
             .tokenCorners(self.radius)
             .overlay(alignment: .topTrailing) {
-               AgeRatingBadge(rating: self.title.ageRating, fill: .black, opacity: .xxStrong)
+               AgeRatingBadge(rating: self.title.ageRating)
                   .tokenPadding(.xSmall)
             }
          if self.showsCaption {
@@ -314,16 +314,25 @@ struct PosterCard: View {
 /// The age rating stays legible against artwork of any color.
 struct AgeRatingBadge: View {
    let rating: String
-   let fill: Color
-   let opacity: OpacityToken
+
+   private var fill: Color {
+      switch self.rating {
+      case "All": .mint
+      case "6+": .green
+      case "12+": .yellow
+      case "16+": .orange
+      case "18+": Color(red: 1, green: 0.41, blue: 0.43)
+      default: .white
+      }
+   }
 
    var body: some View {
       Text(self.rating)
          .tokenFont(.xxSmall, weight: .bold)
-         .foregroundStyle(.white)
+         .foregroundStyle(.black)
          .tokenPadding(.xxSmall, [.top, .bottom])
          .tokenPadding(.xSmall, [.leading, .trailing])
-         .background { TokenFill(self.fill, self.opacity) }
+         .background(self.fill)
          .tokenCorners(.xSmall)
          .accessibilityLabel("Age rating: \(self.rating)")
    }
