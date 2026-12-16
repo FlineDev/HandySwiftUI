@@ -124,7 +124,7 @@ struct HeroBanner: View {
       .background {
          Backdrop(name: self.title.backdrop ?? self.title.poster, alignment: Self.artworkAlignment)
             .overlay {
-               TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
+               TokenFill(.black, .xxStrong, tagAlignment: .topTrailing)
                   .mask(LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
             }
             .padding(self.artworkInsets)
@@ -184,7 +184,7 @@ struct HeroBanner: View {
       }
       .foregroundStyle(.white)
       .tokenPadding(.medium)
-      .background { TokenFill(.black, .medium, tagAlignment: .topTrailing) }
+      .background { TokenFill(.black, .xxStrong, tagAlignment: .topTrailing) }
       .tokenCorners(.large)
    }
 }
@@ -293,7 +293,7 @@ struct PosterCard: View {
             .frame(width: self.width, height: self.width * 1.5)
             .tokenCorners(self.radius)
             .overlay(alignment: .topTrailing) {
-               AgeRatingBadge(rating: self.title.ageRating, fill: .black, opacity: .xStrong)
+               AgeRatingBadge(rating: self.title.ageRating, fill: .black, opacity: .xxStrong)
                   .tokenPadding(.xSmall)
             }
          if self.showsCaption {

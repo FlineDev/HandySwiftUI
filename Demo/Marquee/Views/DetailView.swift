@@ -71,7 +71,7 @@ struct DetailView: View {
                   }
                   .frame(maxWidth: Metrics.readableWidth / 2, alignment: .leading)
                   .tokenPadding(.medium)
-                  .background { TokenFill(.black, .strong, tagAlignment: .topTrailing) }
+                  .background { TokenFill(.black, .xxStrong, tagAlignment: .topTrailing) }
                   .tokenCorners(.large)
                }
                #if os(tvOS)
@@ -89,7 +89,7 @@ struct DetailView: View {
       .background {
          Backdrop(name: self.title.backdrop ?? self.title.poster)
             .overlay {
-               TokenFill(.black, .xStrong, tagAlignment: .topTrailing)
+               TokenFill(.black, .xxStrong, tagAlignment: .topTrailing)
                   .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom))
             }
             .padding(artworkInsets)
