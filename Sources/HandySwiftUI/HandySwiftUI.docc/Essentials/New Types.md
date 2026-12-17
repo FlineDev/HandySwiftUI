@@ -46,6 +46,38 @@ struct AdaptiveView: View {
 
 This is by far my most-used HandySwiftUI helper saving me a ton of boilerplate `#if` checks. It's simple but so powerful!
 
+### Design Tokens
+
+``Spacing``, ``CornerRadius`` and ``Opacity`` give your app a consistent set of steps instead of magic numbers, with values tuned for each platform:
+
+```swift
+VStack(alignment: .leading, spacing: Spacing.xSmall) {
+   Text("Weekly Summary")
+      .font(.large, weight: .semibold)
+   Text("12 tasks done")
+      .font(.small)
+      .foregroundStyle(.secondary)
+}
+.padding(Spacing.medium)
+.background(.tint.opacity(Opacity.light), in: .rect(cornerRadius: CornerRadius.medium))
+```
+
+`Spacing.medium` is 16 points on iOS, 14 on macOS, 32 on tvOS, 20 on visionOS and 8 on watchOS. The `.font(_:weight:design:)` sizes from `.xxSmall` to `.xxLarge` (see ``SwiftUICore/Font/Size``) are backed by Dynamic Type text styles, with weight and design combinable.
+
+Spacings and corner radii stay the same at every text size: support the regular sizes up to `.xxxLarge` and change the layout rather than the values beyond that. ``SwiftUICore/View/adaptiveOpacity(_:)`` and ``Opacity/adjusted(_:for:)`` raise an opacity when Increase Contrast is on.
+
+Build your app's own semantic names on top of the steps. <doc:DesignTokens> explains why the steps are named by size and shows typical uses in an app:
+
+```swift
+extension Spacing {
+   static var cardPadding: CGFloat { Spacing.large }
+}
+
+extension Font {
+   static let cardTitle: Font = .sized(.large, weight: .semibold)
+}
+```
+
 ### Readable Preview Detection
 
 Provide fake data and simulate loading states during development:
@@ -356,6 +388,13 @@ struct MainView: View {
 - ``MultiSelector``
 - ``VPicker``
 - ``SideTabView``
+
+### Design Tokens
+
+- <doc:DesignTokens>
+- ``Spacing``
+- ``CornerRadius``
+- ``Opacity``
 
 ### Other
 
