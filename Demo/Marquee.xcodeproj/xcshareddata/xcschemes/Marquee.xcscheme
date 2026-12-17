@@ -16,7 +16,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "FD164DFF1ADCBCBCA0E5EBB1"
+               BlueprintIdentifier = "F42C229B30D4292D00D72F36"
                BuildableName = "Marquee.app"
                BlueprintName = "Marquee"
                ReferencedContainer = "container:Marquee.xcodeproj">
@@ -30,7 +30,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "9641234B23D5114772247888"
+               BlueprintIdentifier = "F4AC9CD230D42935006F6CBC"
                BuildableName = "MarqueeUITests.xctest"
                BlueprintName = "MarqueeUITests"
                ReferencedContainer = "container:Marquee.xcodeproj">
@@ -47,7 +47,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD164DFF1ADCBCBCA0E5EBB1"
+            BlueprintIdentifier = "F42C229B30D4292D00D72F36"
             BuildableName = "Marquee.app"
             BlueprintName = "Marquee"
             ReferencedContainer = "container:Marquee.xcodeproj">
@@ -59,7 +59,7 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "9641234B23D5114772247888"
+               BlueprintIdentifier = "F4AC9CD230D42935006F6CBC"
                BuildableName = "MarqueeUITests.xctest"
                BlueprintName = "MarqueeUITests"
                ReferencedContainer = "container:Marquee.xcodeproj">
@@ -83,7 +83,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD164DFF1ADCBCBCA0E5EBB1"
+            BlueprintIdentifier = "F42C229B30D4292D00D72F36"
             BuildableName = "Marquee.app"
             BlueprintName = "Marquee"
             ReferencedContainer = "container:Marquee.xcodeproj">
@@ -100,7 +100,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "FD164DFF1ADCBCBCA0E5EBB1"
+            BlueprintIdentifier = "F42C229B30D4292D00D72F36"
             BuildableName = "Marquee.app"
             BlueprintName = "Marquee"
             ReferencedContainer = "container:Marquee.xcodeproj">

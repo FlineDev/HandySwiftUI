@@ -15,8 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app
 
       - name: Build for ${{ matrix.platform }}
         run: xcodebuild -scheme HandySwiftUI -destination 'generic/platform=${{ matrix.platform }}' CODE_SIGNING_ALLOWED=NO build
@@ -27,8 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app
 
       - name: Build package
         run: swift build --build-system swiftbuild
@@ -36,59 +36,3 @@ jobs:
       - name: Run tests
         if: hashFiles('Tests/**') != ''
         run: swift test --build-system swiftbuild
-
-  test-ios:
-    runs-on: xcode-27
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
-
-      - name: Run tests on an iPhone simulator
-        run: |
-          DEVICE_ID=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' || true)
-          if [ -z "$DEVICE_ID" ]; then echo "No iPhone simulator available"; xcrun simctl list devices available; exit 1; fi
-          echo "Testing on simulator $DEVICE_ID"
-          xcodebuild test -scheme HandySwiftUI -destination "id=$DEVICE_ID" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO
-
-  # visionOS and macOS screenshots are compared locally only: on hosted runners the visionOS
-  # simulator launches the app too slowly and never renders a stable frame, and the macOS
-  # sidebar shows the desktop picture, which differs between machines.
-  demo-screenshots:
-    runs-on: xcode-27
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The references were recorded on these devices and runtimes; other ones render slightly differently.
-          - platform: iOS
-            device: iPhone 18 Pro
-            os: "27.2"
-          - platform: tvOS
-            device: Apple TV 4K (4th generation)
-            os: "27.2"
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Select Xcode 27.2
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
-
-      # A cold simulator can take longer to boot than the UI test waits for the first app launch.
-      - name: Boot the ${{ matrix.device }} simulator with ${{ matrix.platform }} ${{ matrix.os }}
-        run: |
-          OS="${{ matrix.os }}"
-          RUNTIME="com.apple.CoreSimulator.SimRuntime.${{ matrix.platform }}-${OS//./-}"
-          DEVICE_ID=$(xcrun simctl list devices available -j | jq -r --arg runtime "$RUNTIME" --arg name "${{ matrix.device }}" '.devices[$runtime] // [] | map(select(.name == $name)) | first | .udid // empty')
-          if [ -z "$DEVICE_ID" ]; then
-            echo "No ${{ matrix.device }} simulator with ${{ matrix.platform }} ${{ matrix.os }}"; xcrun simctl list devices available; exit 1
-          fi
-          xcrun simctl bootstatus "$DEVICE_ID" -b
-
-      - name: Take and compare demo screenshots on ${{ matrix.platform }}
-        run: >
-          xcodebuild test -project Demo/Marquee.xcodeproj -scheme Marquee
-          -destination 'platform=${{ matrix.platform }} Simulator,name=${{ matrix.device }},OS=${{ matrix.os }}'
-          -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO

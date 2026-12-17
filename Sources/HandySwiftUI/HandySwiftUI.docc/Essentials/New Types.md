@@ -66,7 +66,7 @@ VStack(alignment: .leading, spacing: Spacing.xSmall) {
 
 Spacings and corner radii stay the same at every text size: support the regular sizes up to `.xxxLarge` and change the layout rather than the values beyond that. ``SwiftUICore/View/adaptiveOpacity(_:)`` and ``Opacity/adjusted(_:for:)`` raise an opacity when Increase Contrast is on.
 
-Build your app's own semantic names on top of the steps:
+Build your app's own semantic names on top of the steps. <doc:DesignTokens> explains why the steps are named by size and shows typical uses in an app:
 
 ```swift
 extension Spacing {
@@ -389,15 +389,19 @@ struct MainView: View {
 - ``VPicker``
 - ``SideTabView``
 
+### Design Tokens
+
+- <doc:DesignTokens>
+- ``Spacing``
+- ``CornerRadius``
+- ``Opacity``
+
 ### Other
 
 - ``AsyncResult``
 - ``AsyncState``
-- ``CornerRadius``
 - ``OpenPanel``
-- ``Opacity``
 - ``Platform``
-- ``Spacing``
 - ``Xcode``
 
 ### Deprecated
