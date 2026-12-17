@@ -31,6 +31,8 @@ The tokens are named by size (`small`, `medium`, `large`) and not by purpose (`c
 
 Each step still carries a meaning per platform, because its value adapts to where the app runs. `Spacing.medium` is 16 points on iOS, 14 on macOS, 32 on tvOS, 20 on visionOS and 8 on watchOS. So "medium spacing" means "the usual space between related groups", and each platform gets the value that feels right there. You write the layout once and it fits iPhone, Mac, Apple TV and Vision Pro.
 
+![The summary card from the examples below, rendered on iOS, macOS, tvOS and visionOS. The same code gets a larger padding, corner radius and text on Apple TV and a denser layout on the Mac.](DesignTokensPlatforms)
+
 When your app needs purpose names, build them on top of the steps, so they inherit the per-platform values:
 
 ```swift
@@ -73,6 +75,8 @@ VStack(alignment: .leading, spacing: Spacing.xxSmall) {
 .background(.tint.opacity(Opacity.xLight), in: .rect(cornerRadius: CornerRadius.large))
 ```
 
+![A light blue card with the title Weekly Summary and the subtitle 12 tasks done.](DesignTokensSummaryCard)
+
 ### A list row with a thumbnail
 
 ```swift
@@ -94,6 +98,8 @@ HStack(spacing: Spacing.small) {
 .padding(.vertical, Spacing.xSmall)
 ```
 
+![Two episode rows, each with a rounded still image, a bold title and a smaller gray duration.](DesignTokensListRow)
+
 ### A selectable chip
 
 ```swift
@@ -103,6 +109,8 @@ Text(genre.name)
    .padding(.vertical, Spacing.xxSmall)
    .background(.tint.opacity(isSelected ? Opacity.light : Opacity.xxLight), in: .capsule)
 ```
+
+![Three genre chips. The selected chip Drama has a stronger tint than Comedy and Sci-Fi.](DesignTokensChips)
 
 ### Text on top of an image
 
@@ -122,6 +130,8 @@ Image(movie.backdrop)
    }
    .clipShape(.rect(cornerRadius: CornerRadius.xLarge))
 ```
+
+![A rounded backdrop image with the title Neon Tide in white on a dark gradient at the bottom.](DesignTokensTextOnImage)
 
 ### A dimmed background and a divider
 
@@ -146,6 +156,8 @@ ZStack {
    .padding(Spacing.xLarge)
 }
 ```
+
+![A confirmation dialog on a rounded material background over a dimmed list, with a divider between the question and the Cancel and Delete buttons.](DesignTokensDimmedDialog)
 
 The `Demo` folder of the repository contains Marquee, a media browser for iOS, macOS, tvOS and visionOS that uses only these tokens for its layout. Its token overlay marks where each token is used on screen, which makes the per-platform values easy to compare.
 
